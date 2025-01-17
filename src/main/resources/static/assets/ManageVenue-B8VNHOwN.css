@@ -1,0 +1,12 @@
+
+.q-table-style td[data-v-3f6c0c1b] {
+  vertical-align: middle; /* 테이블 셀 콘텐츠의 수직 중앙 정렬 */
+  height: 100%; /* 셀의 높이 설정 */
+}
+.btn-container[data-v-3f6c0c1b] {
+  display: flex; /* Flexbox 사용 */
+  align-items: center; /* 수직 가운데 정렬 */
+  justify-content: start; /* 필요에 따라 start, center, or end */
+  gap: 8px; /* 버튼 사이 간격 */
+  height: 100%; /* 부모 요소의 높이에 맞춤 */
+}
