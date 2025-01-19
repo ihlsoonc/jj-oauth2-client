@@ -12,18 +12,69 @@
 package com.jinjin.kpcserver.error;
 
 import java.io.UnsupportedEncodingException;
+
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.servlet.NoHandlerFoundException;
+
+import org.slf4j.Logger;
 
 import com.jinjin.kpcserver.error.dto.ErrorResponse;
 import com.jinjin.kpcserver.error.service.ExceptionService.*;
 
+import jakarta.servlet.ServletException;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger logger = LoggerFactory.getLogger(Error.class);
+
+   // MultipartException 처리
+    //업로드 파일 크기가 application.properties에 정의한 최대 size초과시 발생
+    @ExceptionHandler(MultipartException.class)
+    public ResponseEntity<ErrorResponse> handleMultipartException(MultipartException ex) {
+        // 사용자에게 에러 메시지 반환
+        String customMessage = "\"파일 업로드 요청이 유효하지 않습니다. 'multipart/form-data' 형식으로 요청을 보내주세요.\"";
+        return buildErrorResponse(customMessage, HttpStatus.BAD_REQUEST);
+    }
+
+    // ServletException 처리
+    public String handleServletException(ServletException ex) {
+        String customMessage = "오류 발생: 요청을 처리하는 중 문제가 발생했습니다.";
+
+        // 에러 메시지 및 스택 트레이스를 로그로 기록
+        logger.error("에러 ServletException 발생: {}", ex.getMessage(), ex);
+
+        // 사용자에게는 보안상의 이유로 상세 메시지를 제공하지 않음
+        return customMessage;
+    }
+
+
+    // 기타 예외 처리
+    @ExceptionHandler(Exception.class)
+    public String handleGeneralException(Exception ex) {
+        // 사용자 정의 메시지 생성
+        String customMessage = "오류 발생: " + ex.getMessage();
+
+        // 에러 메시지 로깅
+        logger.error("\n\n예기치 않은 에러 발생: {}\n\n", customMessage, ex);
+        return customMessage;
+
+    }
+    // NoHandlerFoundException 처리
+    @ExceptionHandler(NoHandlerFoundException.class)
+    public void handleNotFound(NoHandlerFoundException ex) {
+        // 사용자 정의 메시지 생성
+        String customMessage = "오류 발생: " + ex.getMessage();
+
+        // logger.error로 에러 상태 코드와 메시지 출력
+        logger.error("\n\n에러 NoHandlerFoundException 발생: {}\n\n", customMessage);
+    }
 
 
     // ServerException을 처리
@@ -139,14 +190,7 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(customMessage, HttpStatus.PAYLOAD_TOO_LARGE);
     }
 
-    // MultipartException 처리
-    //업로드 파일 크기가 application.properties에 정의한 최대 size초과시 발생
-    @ExceptionHandler(MultipartException.class)
-    public ResponseEntity<ErrorResponse> handleMultipartException(MultipartException ex) {
-        // 사용자에게 에러 메시지 반환
-        String customMessage = "\"파일 업로드 요청이 유효하지 않습니다. 'multipart/form-data' 형식으로 요청을 보내주세요.\"";
-        return buildErrorResponse(customMessage, HttpStatus.BAD_REQUEST);
-    }
+ 
 
     // 공통적으로 ErrorResponse를 생성하여 반환하는 메서드
     // 이 메서드는 예외 메시지와 HTTP 상태 코드를 받아 응답 객체를 생성 

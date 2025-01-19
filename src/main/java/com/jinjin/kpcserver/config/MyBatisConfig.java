@@ -22,18 +22,19 @@
 
 /*
   기타:
-  . 실행되는 sql과 parameter를 디버깅용으로 logging하기 위해서는 아래 sql logging용 comment를 해제한다.  */
+  . 실행되는 sql과 parameter를 디버깅용으로 logging하기 위해서는 아래 application.yml sqlLogging :"yse"로 한다. */
 package com.jinjin.kpcserver.config;
 
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionFactoryBean;
 import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
-
 import com.jinjin.kpcserver.interceptor.MyBatisLoggingInterceptor; // sql logging용
+
 
 import javax.sql.DataSource;
 
@@ -41,16 +42,22 @@ import javax.sql.DataSource;
 @MapperScan("com.jinjin.kpcserver.mapper")  // Mapper 인터페이스 경로
 public class MyBatisConfig {
 
-    @Bean
-    public SqlSessionFactory sqlSessionFactory(DataSource dataSource) throws Exception {
-        SqlSessionFactoryBean sessionFactoryBean = new SqlSessionFactoryBean();
-        sessionFactoryBean.setDataSource(dataSource);
-        sessionFactoryBean.setMapperLocations(
-            new PathMatchingResourcePatternResolver().getResources("classpath:mapper/*.xml"));
-            sessionFactoryBean.setPlugins(new MyBatisLoggingInterceptor()); // sql logging용
-        return sessionFactoryBean.getObject();
-    }
-
+  @Bean
+  public SqlSessionFactory sqlSessionFactory(
+          DataSource dataSource, 
+          @Value("${sqlLogging}") String sqlLogging) throws Exception {
+            
+      SqlSessionFactoryBean sessionFactoryBean = new SqlSessionFactoryBean();
+      sessionFactoryBean.setDataSource(dataSource);
+      sessionFactoryBean.setMapperLocations(
+          new PathMatchingResourcePatternResolver().getResources("classpath:mapper/*.xml"));
+      
+      if ("yes".equalsIgnoreCase(sqlLogging) || "y".equalsIgnoreCase(sqlLogging)) {
+          sessionFactoryBean.setPlugins(new MyBatisLoggingInterceptor()); // sql logging용
+      }
+      
+      return sessionFactoryBean.getObject();
+  }
     @Bean
     public SqlSessionTemplate sqlSessionTemplate(SqlSessionFactory sqlSessionFactory) {
         return new SqlSessionTemplate(sqlSessionFactory);

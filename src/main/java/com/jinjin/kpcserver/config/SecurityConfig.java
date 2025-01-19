@@ -85,8 +85,9 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.LogoutFilter;
 import org.springframework.security.web.servlet.util.matcher.MvcRequestMatcher;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.handler.HandlerMappingIntrospector;
 
 import java.util.Arrays;
@@ -170,11 +171,11 @@ public class SecurityConfig {
             configuration.setExposedHeaders(Arrays.asList("Authorization")); // 클라이언트에 노출할 헤더 설정
             
             // CORS 설정 로깅
-            // logger.info("\n------------------  CORS Configuration allowed Origins: {}\n", configuration.getAllowedOrigins());
+            logger.info("\n------------------  CORS Configuration allowed Origins: {}\n", configuration.getAllowedOrigins());
             return configuration; // 완성된 CORS 설정 반환
         }));
   
-        // 권한 및 인증 설정
+        // 권한 및 인증 설정 .permitlAll()도 filter chain을 거치므로 jwtfilter의 shouldnotFiler에 기술
         http.authorizeHttpRequests(authorize -> authorize
                 .requestMatchers(mvc.pattern("/login")).permitAll()
                 .requestMatchers(mvc.pattern("/register")).permitAll()
@@ -184,14 +185,13 @@ public class SecurityConfig {
                 .requestMatchers(mvc.pattern("/api/sendsms/verify-code")).permitAll()
                 .requestMatchers(mvc.pattern("/reissue-access-token")).permitAll()
                 .requestMatchers(mvc.pattern("/api/pg**")).permitAll()
-                .requestMatchers(new AntPathRequestMatcher("/WEB-INF/views/**")).permitAll()
                 /* 
-                * client(vue) 프로그램 build 후 수행되는 path, jwtfilter의 shouldnotFiler와 함께 같이 기술해야함.
+                * client(vue) 프로그램 build 후 수행되는 path, .
                 */
-                .requestMatchers("/index.html", "index2.html","/kpchome/**", "/kpcplayer/**", "/kpctraining/**", "/kpcoperation/**").permitAll() // 경로 허용
-                .requestMatchers("/assets/**","/css/**", "/icons/**","/images/**").permitAll() // /assets/** 경로 허용
-                .requestMatchers("/error", "/error/**").permitAll() // 에러 경로 허용
-                .requestMatchers(new AntPathRequestMatcher("/favicon.ico")).permitAll()
+                .requestMatchers("/indexkpchome.html", "/indexkpcplayer.html","/indexkpctraining.html","/indexkpcoperation.html").permitAll() // 경로 허용
+                .requestMatchers("/kpchome","/kpcplayer","/kpctraining","/kpcoperation").permitAll() // 경로 허용
+                .requestMatchers("/WEB-INF/**","/WEB-INF/views/**","/assets/**","/css/**", "/icons/**","/images/**","/favicon.ico").permitAll() // /assets/** 경로 허용
+                .requestMatchers("/error/**").permitAll() // 에러 경로 허용
                 .anyRequest().authenticated()
         );
 
@@ -200,8 +200,9 @@ public class SecurityConfig {
 
         // 보안 헤더 설정
         http.headers(headers -> headers
-                .frameOptions(frameOptions -> frameOptions.sameOrigin()) // 동일 출처에서만 iframe 허용,오래된 브라우저와의 호환성을 위해 필요
-                .contentSecurityPolicy(csp -> csp.policyDirectives(cspPolicy)) // 동적으로 CSP 설정
+                // 동일 출처에서만 iframe 허용,오래된 브라우저와의 호환성을 위해 필요
+                .frameOptions(frameOptions -> frameOptions.sameOrigin()) 
+                .contentSecurityPolicy(csp -> csp.policyDirectives(cspPolicy))
         );
 
         // 필터 추가 
@@ -229,5 +230,18 @@ public class SecurityConfig {
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfiguration) throws Exception {
         return authConfiguration.getAuthenticationManager();
     }
+
+    // @Bean
+    // public WebMvcConfigurer corsConfigurer() {
+    //     return new WebMvcConfigurer() {
+    //         @Override
+    //         public void addCorsMappings(CorsRegistry registry) {
+    //             registry.addMapping("/kpchome/**")
+    //                     .allowedOrigins("http://localhost:9001")
+    //                     .allowedMethods("GET", "POST");
+    //         }
+    //     };
+    // }
+
 
 }

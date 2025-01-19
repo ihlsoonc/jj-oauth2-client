@@ -83,8 +83,8 @@ public class JWTFilter extends OncePerRequestFilter {
             //vue build후 수행하는 client url 및 asset등 경로
             "/WEB-INF/views/",
             "/kpchome","/kpcplayer","/kpctraining","/kpcoperation", 
-            "/kpchome/","/kpcplayer/","/kpctraining/","/kpcoperation/", 
-            "/index.html", "index2.html","/assets/", "/css/", "/icons/", "/images/", "/favicon.ico",
+            "/indexkpchome.html", "/indexkpcplayer", "/indexkpctraining.html","/indexkpcoperation.html",
+            "/assets/", "/css/", "/icons/", "/images/", "/favicon.ico",
 
             //access token만료 후 재발급
            "/reissue-access-token",

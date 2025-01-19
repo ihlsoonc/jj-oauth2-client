@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 /*
- * 사용자 테이블블
+ * 사용자 테이블
  */
 @Entity
 @Table(name = "user")
