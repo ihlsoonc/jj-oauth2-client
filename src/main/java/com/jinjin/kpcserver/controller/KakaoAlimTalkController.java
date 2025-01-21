@@ -22,12 +22,12 @@ public class KakaoAlimTalkController {
 
     // 카카오 알림톡 메시지를 전송하는 API 엔드포인트
     @PostMapping("/send-kakao-message")
-    public ResponseEntity<Map<String, Object>> sendKakaoMessage(@RequestBody Map<String, Object> request) {
+    public ResponseEntity<Map<String, Object>> sendKakaoMessage(@RequestBody Map<String, Object> requestBody) {
         // AlimtalkService를 사용해 액세스 토큰을 가져옴옴.
         String ACCESS_TOKEN = alimtalkService.getAccessToken();
         
         // 클라이언트 요청에서 matchNumber를 추출합니다.
-        String matchNumber = (String) request.get("matchNumber");
+        String matchNumber = (String) requestBody.get("matchNumber");
         
         // AlimtalkService를 호출하여 알림톡 메시지를 전송하고 결과를 받음.
         Map<String, Object> result = alimtalkService.sendAlimtalkByMatch(matchNumber, ACCESS_TOKEN);

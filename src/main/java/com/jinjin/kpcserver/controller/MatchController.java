@@ -44,43 +44,43 @@ public class MatchController {
 
     // 경기 일괄 입찰 등록
     @PostMapping("/batch-bid-submit")
-    public ResponseEntity<Map<String, Object>> batchBid(@RequestBody Map<String, Object> request) {
-        Map<String, Object> results  = matchService.batchBid(request); 
+    public ResponseEntity<Map<String, Object>> batchBid(@RequestBody Map<String, Object> requestBody) {
+        Map<String, Object> results  = matchService.batchBid(requestBody); 
         return ResponseEntity.ok(results); 
     }
     
     // 경기 일괄 입찰 승인
     @PostMapping("/batch-bid-approve")
-    public ResponseEntity<Map<String, Object>> approveBatchBid(@RequestBody Map<String, Object> request) {
-        Map<String, Object> results  = matchService.approveBatchBid(request); 
+    public ResponseEntity<Map<String, Object>> approveBatchBid(@RequestBody Map<String, Object> requestBody) {
+        Map<String, Object> results  = matchService.approveBatchBid(requestBody); 
         return ResponseEntity.ok(results); 
     }
 
     // 경기 추가
     @PostMapping("/add")
-    public ResponseEntity<Map<String, Object>> addMatch(@RequestBody Map<String, Object> request) {
-        Map<String, Object> results  = matchService.addMatch(request); 
+    public ResponseEntity<Map<String, Object>> addMatch(@RequestBody Map<String, Object> requestBody) {
+        Map<String, Object> results  = matchService.addMatch(requestBody); 
         return ResponseEntity.ok(results); 
     }
 
     // 경기 수정
     @PostMapping("/update")
-    public ResponseEntity<Map<String, Object>> updateMatch(@RequestBody Map<String, Object> request) {
-        Map<String, Object> results  = matchService.updateMatch(request); 
+    public ResponseEntity<Map<String, Object>> updateMatch(@RequestBody Map<String, Object> requestBody) {
+        Map<String, Object> results  = matchService.updateMatch(requestBody); 
         return ResponseEntity.ok(results); 
     }
 
     // 경기 승인
     @PostMapping("/approve")
-    public ResponseEntity<Map<String, Object>> approveMatch(@RequestBody Map<String, Object> request) {
-        Map<String, Object> results  = matchService.approveMatch(request); 
+    public ResponseEntity<Map<String, Object>> approveMatch(@RequestBody Map<String, Object> requestBody) {
+        Map<String, Object> results  = matchService.approveMatch(requestBody); 
         return ResponseEntity.ok(results); 
     }
 
     // 경기 삭제
     @PostMapping("/delete")
-    public ResponseEntity<Map<String, Object>> deleteMatch(@RequestBody Map<String, Object> request) {
-        Map<String, Object> results  = matchService.deleteMatch(request); 
+    public ResponseEntity<Map<String, Object>> deleteMatch(@RequestBody Map<String, Object> requestBody) {
+        Map<String, Object> results  = matchService.deleteMatch(requestBody); 
         return ResponseEntity.ok(results); 
     }
 }

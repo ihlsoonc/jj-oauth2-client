@@ -18,14 +18,14 @@ public class SmsController {
     
     // 인증 코드 전송
     @PostMapping("/send-auth-code")
-    public ResponseEntity<Map<String, Object>> sendVerificationMessage(@RequestBody Map<String, Object> request) { 
-        Map<String, Object> results = smsService.sendVerificationMessage(request);
+    public ResponseEntity<Map<String, Object>> sendVerificationMessage(@RequestBody Map<String, Object> requestBody) { 
+        Map<String, Object> results = smsService.sendVerificationMessage(requestBody);
         return ResponseEntity.ok(results); 
     }
     // 인증 코드 검증
     @PostMapping("/verify-code")
-    public ResponseEntity<Map<String, Object>> verifyCode(@RequestBody Map<String, Object> request) {
-        Map<String, Object> results = smsService.verifyCode(request);
+    public ResponseEntity<Map<String, Object>> verifyCode(@RequestBody Map<String, Object> requestBody) {
+        Map<String, Object> results = smsService.verifyCode(requestBody);
         return ResponseEntity.ok(results); 
     }
 }

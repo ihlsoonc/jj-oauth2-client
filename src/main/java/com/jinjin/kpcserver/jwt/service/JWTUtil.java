@@ -2,15 +2,22 @@ package com.jinjin.kpcserver.jwt.service;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 
 import com.jinjin.kpcserver.config.SecurityConfig;
+import com.jinjin.kpcserver.error.dto.ErrorResponse;
 import com.jinjin.kpcserver.jwt.entity.RefreshEntity;
+import com.jinjin.kpcserver.jwt.entity.AccessEntity;
+import com.jinjin.kpcserver.jwt.repository.AccessRepository;
 import com.jinjin.kpcserver.jwt.repository.RefreshRepository;
 
 import io.jsonwebtoken.Jwts;
@@ -60,37 +67,33 @@ public class JWTUtil {
 
     private SecretKey secretKey;
     private RefreshRepository refreshRepository;
+    private AccessRepository accessRepository;
 
     public JWTUtil(
             @Value("${jwt.secret}") String secret,
-            RefreshRepository refreshRepository) {
+            RefreshRepository refreshRepository, AccessRepository accessRepository) {
         this.secretKey = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), Jwts.SIG.HS256.key().build().getAlgorithm());
         this.refreshRepository = refreshRepository;
+        this.accessRepository = accessRepository;
     }
 
-
     public String getCategory(String token) {
-      
         return Jwts.parser().verifyWith(secretKey).build().parseSignedClaims(token).getPayload().get("category", String.class);
     }
     
     public String getUsername(String token) {
-
         return Jwts.parser().verifyWith(secretKey).build().parseSignedClaims(token).getPayload().get("username", String.class);
     }
 
     public String getRole(String token) {
-
         return Jwts.parser().verifyWith(secretKey).build().parseSignedClaims(token).getPayload().get("role", String.class);
     }
 
     public Boolean isExpired(String token) {
-
         return Jwts.parser().verifyWith(secretKey).build().parseSignedClaims(token).getPayload().getExpiration().before(new Date());
     }
 
     public String createJwt(String category, String username, String role, Long expiredMs) {
-
         return Jwts.builder()
                 .claim("category", category)
                 .claim("username", username)
@@ -132,4 +135,68 @@ public class JWTUtil {
     return null; // 쿠키가 없거나 이름이 일치하지 않으면 null 반환
     }
 
+    public String getAccessTokenFromHeader(HttpServletRequest request) {
+        // Authorization 헤더에서 값 추출
+        String authorizationHeader = request.getHeader("Authorization");
+    
+        // 헤더가 존재하고 "Bearer "로 시작하는지 확인
+        if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
+            // "Bearer " 이후의 토큰 값 반환
+            return authorizationHeader.substring(7);
+        }
+    
+        // Authorization 헤더가 없거나 올바르지 않은 경우 null 반환
+        return null;
+    }
+    
+    // Refresh 토큰 유효성 검사 메서드
+    public Map<String, Object> validateRefresh(String refreshToken) {
+        // "Refresh" 쿠키 값이 없는 경우 처리
+        if (refreshToken == null || refreshToken.isEmpty()) {
+            Map<String, Object> validationResult = new HashMap<>();
+            validationResult.put("valid", false);
+            validationResult.put("errorCode", "REFRESH_INVALID");
+            validationResult.put("message", "Refresh token is null.");
+            return validationResult;
+        }
+    
+        // Refresh 토큰 유효성 검사
+        try {
+            isExpired(refreshToken);
+        } catch (Exception e) {         //테스트필요요            
+        // } catch (ExpiredJwtException e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("valid", false);
+            errorResponse.put("errorCode", "REFRESH_INVALID");
+            errorResponse.put("message", "Refresh token is expired.");
+            return errorResponse;
+        }
+    
+        // 토큰이 "Refresh"인지 확인
+        String category = getCategory(refreshToken);
+        if (!"Refresh".equals(category)) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("valid", false);
+            errorResponse.put("errorCode", "REFRESH_INVALID");
+            errorResponse.put("message", "Refresh token has invalid category.");
+            return errorResponse;
+        }
+    
+        // DB에 토큰 존재 여부 확인
+        boolean isExist = refreshRepository.existsByrefresh(refreshToken);
+        if (!isExist) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("valid", false);
+            errorResponse.put("errorCode", "REFRESH_INVALID");
+            errorResponse.put("message", "Refresh not found in DB.");
+            return errorResponse;
+        }
+    
+        // 유효한 경우 성공 응답 반환
+        Map<String, Object> successResponse = new HashMap<>();
+        successResponse.put("valid", true);
+        successResponse.put("message", "Refresh token is valid.");
+        return successResponse;
+    }
+    
 }

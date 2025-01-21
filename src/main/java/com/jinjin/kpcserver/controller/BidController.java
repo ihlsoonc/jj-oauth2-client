@@ -18,8 +18,8 @@ public class BidController {
 
     // 좌석 배열에 따른 입찰 정보를 가져오는 API
     @PostMapping("/get-by-seatarray")
-    public ResponseEntity<List<Map<String, Object>>> getBidsBySeatArray(@RequestBody Map<String, Object> params) {
-        List<Map<String, Object>> results = bidService.getBidsBySeatArray(params); 
+    public ResponseEntity<List<Map<String, Object>>> getBidsBySeatArray(@RequestBody Map<String, Object> requestBody) {
+        List<Map<String, Object>> results = bidService.getBidsBySeatArray(requestBody); 
         return ResponseEntity.ok(results); 
     }
 
@@ -60,15 +60,15 @@ public class BidController {
 
     // 낙찰 처리를 수행하는 API
     @PostMapping("/award")
-    public ResponseEntity<Map<String, Object>> awardBids(@RequestBody Map<String, Object> request) {
-        Map<String, Object> results = bidService.awardBids(request); 
+    public ResponseEntity<Map<String, Object>> awardBids(@RequestBody Map<String, Object> requestBody) {
+        Map<String, Object> results = bidService.awardBids(requestBody); 
         return ResponseEntity.ok(results); 
     }
 
     // 사용자가 입찰을 제출하는 API
     @PostMapping("/submit")
-    public ResponseEntity<List<Map<String, Object>>> submitBids(@RequestBody Map<String, Object> request) {
-        List<Map<String, Object>> results = bidService.submitBids(request); 
+    public ResponseEntity<List<Map<String, Object>>> submitBids(@RequestBody Map<String, Object> requestBody) {
+        List<Map<String, Object>> results = bidService.submitBids(requestBody); 
         return ResponseEntity.ok(results); 
     }
 }

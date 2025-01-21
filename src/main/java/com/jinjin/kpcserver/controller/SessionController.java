@@ -29,8 +29,8 @@ public class SessionController {
     // 세션 복원
     @PostMapping("/restore-session")
         public ResponseEntity<Map<String, Object>> restoreSession(
-            @RequestBody Map<String, Object> request, HttpServletRequest httpRequest, HttpSession session, HttpServletResponse httpResponse) {
-                Map<String, Object> response =  sessionService.restoreSession(request, httpRequest, session, httpResponse);
+            @RequestBody Map<String, Object> requestBody, HttpServletRequest httpRequest, HttpSession session, HttpServletResponse httpResponse) {
+                Map<String, Object> response =  sessionService.restoreSession(requestBody, httpRequest, session, httpResponse);
                 return ResponseEntity.ok(response); // 200 OK 응답 반환
     }
 

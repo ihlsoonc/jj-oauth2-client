@@ -41,13 +41,15 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.filter.GenericFilterBean;
 
+import com.jinjin.kpcserver.error.dto.ErrorResponse;
 import com.jinjin.kpcserver.jwt.repository.RefreshRepository;
 import com.jinjin.kpcserver.jwt.service.JWTUtil;
 
-import io.jsonwebtoken.ExpiredJwtException;
 import java.io.IOException;
+import java.util.Map;
 
 
 /*
@@ -87,56 +89,33 @@ public class CustomLogoutFilter extends GenericFilterBean {
             filterChain.doFilter(request, response);
             return;
         }
+
         // Get refresh token from cookies
         String refreshToken = jwtUtil.getRefreshTokenFromCookies(request, "Refresh");
         if (refreshToken == null) {
             logger.error("\n------   During logout No cookies found in the request.");
         }
 
-        // Refresh token null check
-        if (refreshToken == null) {
-            logger.error("\n------   During logout Refresh token is null.");
-            response.setContentType("application/json");
-            response.getWriter().write("{\"errorCode\": \"REFRESH_INVALID\", \"message\": \"Refresh token is invalid(null) in logout. Please login.\"}");
-            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            return;
-        }
-
-        // Expired check
-        try {
-            jwtUtil.isExpired(refreshToken);
-        } catch (ExpiredJwtException e) {
-            logger.info("\n------   During logout Refresh token is expired.");
-            response.setContentType("application/json");
-            response.getWriter().write("{\"errorCode\": \"REFRESH_INVALID\", \"message\": \"Refresh token is invalid(expired)in logout. Please login.\"}");
-            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            return;
-        }
-
-        // Verify token category
-        String category = jwtUtil.getCategory(refreshToken);
-
-        if (!category.equals("Refresh")) {
-            logger.error("\n------   During logout invalid refresh token category: {}", category);
-            response.setContentType("application/json");
-            response.getWriter().write("{\"errorCode\": \"REFRESH_INVALID\", \"message\": \"Refresh token is invalid(category)in logout. Please login.\"}");
-            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            return;
-        }
-
-        // Check if token exists in DB
-        Boolean isExist = refreshRepository.existsByRefresh(refreshToken);
-
-        if (!isExist) {
-            logger.error("\n------   During logout refresh token does not exist in the database.");
-            response.setContentType("application/json");
-            response.getWriter().write("{\"errorCode\": \"REFRESH_INVALID\", \"message\": \"Refresh token is not in DBin logout. Please login.\"}");
-            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            return;
+        // Refresh 토큰 검증
+        Map<String, Object> validationResult = jwtUtil.validateRefresh(refreshToken);
+        if (Boolean.FALSE.equals(validationResult.get("valid"))) {
+            ErrorResponse errorResponse = new ErrorResponse(
+                HttpStatus.UNAUTHORIZED.value(),
+                (String) validationResult.get("errorCode"),
+                (String) validationResult.get("message")
+            );
+            logger.error("\n\n------ {} : {}",errorResponse);
+            response.setContentType("application/json; charset=UTF-8"); // UTF-8 설정
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            // JSON 형태로 응답 본문 작성
+            String responseBody = errorResponse.toJson();
+            response.getWriter().write(responseBody); // 응답 본문 전송
+        
+            return; 
         }
 
         // Delete refresh token from DB
-        refreshRepository.deleteByRefresh(refreshToken);
+        refreshRepository.deleteByrefresh(refreshToken);
 
         // Set refresh token cookie value to null
         Cookie cookie = new Cookie("Refresh", null);

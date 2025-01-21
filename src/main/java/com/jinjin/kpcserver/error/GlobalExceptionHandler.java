@@ -12,8 +12,10 @@
 package com.jinjin.kpcserver.error;
 
 import java.io.UnsupportedEncodingException;
+import java.sql.SQLIntegrityConstraintViolationException;
 
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.InvalidDataAccessResourceUsageException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -21,7 +23,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.NoHandlerFoundException;
-
 import org.slf4j.Logger;
 
 import com.jinjin.kpcserver.error.dto.ErrorResponse;
@@ -34,7 +35,7 @@ public class GlobalExceptionHandler {
 
     private static final Logger logger = LoggerFactory.getLogger(Error.class);
 
-   // MultipartException 처리
+    // MultipartException 처리
     //업로드 파일 크기가 application.properties에 정의한 최대 size초과시 발생
     @ExceptionHandler(MultipartException.class)
     public ResponseEntity<ErrorResponse> handleMultipartException(MultipartException ex) {
@@ -54,6 +55,27 @@ public class GlobalExceptionHandler {
         return customMessage;
     }
 
+    // InvalidDataAccessResourceUsageException 처리 핸들러
+    public String handleInvalidDataAccessResourceUsageException(InvalidDataAccessResourceUsageException ex) {
+        String customMessage = "오류 발생: 데이터 액세스 중 문제가 발생했습니다.";
+
+        // 에러 메시지 및 스택 트레이스를 로그로 기록
+        logger.error("에러 InvalidDataAccessResourceUsageException 발생: {}", ex.getMessage(), ex);
+
+        // 사용자에게는 보안상의 이유로 상세 메시지를 제공하지 않음
+        return customMessage;
+    }
+
+    // SQLIntegrityConstraintViolationException 처리 핸들러
+    public String handleSQLIntegrityConstraintViolationException(SQLIntegrityConstraintViolationException ex) {
+        String customMessage = "오류 발생: 데이터 무결성 제약 조건 위반이 발생했습니다.";
+
+        // 에러 메시지 및 스택 트레이스를 로그로 기록
+        logger.error("에러 SQLIntegrityConstraintViolationException 발생: {}", ex.getMessage(), ex);
+
+        // 사용자에게는 보안상의 이유로 상세 메시지를 제공하지 않음
+        return customMessage;
+    }
 
     // 기타 예외 처리
     @ExceptionHandler(Exception.class)
@@ -62,7 +84,7 @@ public class GlobalExceptionHandler {
         String customMessage = "오류 발생: " + ex.getMessage();
 
         // 에러 메시지 로깅
-        logger.error("\n\n예기치 않은 에러 발생: {}\n\n", customMessage, ex);
+        logger.error("\n\\n정의되지 않은 에러 발생: {} {}\n\n", ex.getMessage(),ex);
         return customMessage;
 
     }
@@ -75,7 +97,6 @@ public class GlobalExceptionHandler {
         // logger.error로 에러 상태 코드와 메시지 출력
         logger.error("\n\n에러 NoHandlerFoundException 발생: {}\n\n", customMessage);
     }
-
 
     // ServerException을 처리
     // 서버에서 발생한 내부 에러를 나타내며 HTTP 상태 코드는 500
@@ -195,11 +216,14 @@ public class GlobalExceptionHandler {
     // 공통적으로 ErrorResponse를 생성하여 반환하는 메서드
     // 이 메서드는 예외 메시지와 HTTP 상태 코드를 받아 응답 객체를 생성 
     private ResponseEntity<ErrorResponse> buildErrorResponse(String message, HttpStatus status) {
+        // ErrorResponse 객체 생성
         ErrorResponse errorResponse = new ErrorResponse(
-            status.value(),                 // HTTP 상태 코드
-            status.getReasonPhrase(),       // HTTP 상태 설명 (예: BAD_REQUEST)
-            message != null ? message : "에러가 발생했습니다." // 에러 메시지, 기본값은 "에러가 발생했습니다."
+            status.value(),                // HTTP 상태 코드
+            status.getReasonPhrase(),      // HTTP 상태 설명 (예: BAD_REQUEST)
+            message != null ? message : "에러가 발생했습니다." // 에러 메시지
         );
-        return new ResponseEntity<>(errorResponse, status); // ResponseEntity에 상태 코드와 함께 반환
+        // ResponseEntity 반환
+        return ResponseEntity.status(status).body(errorResponse);
     }
+
 }

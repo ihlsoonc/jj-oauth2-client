@@ -32,22 +32,22 @@ public class VenueController {
 
     // 경기장 추가
     @PostMapping("/add")
-    public ResponseEntity<Map<String, Object>> addVenue(@RequestBody Map<String, Object> request) {
-        Map<String, Object> result = venueService.addVenue(request); 
+    public ResponseEntity<Map<String, Object>> addVenue(@RequestBody Map<String, Object> requestBody) {
+        Map<String, Object> result = venueService.addVenue(requestBody); 
         return ResponseEntity.ok(result);
     }
 
     // 경기장 수정
     @PostMapping("/update")
-    public ResponseEntity<Map<String, Object>> updateVenue(@RequestBody Map<String, Object> request) {
-        Map<String, Object> result = venueService.updateVenue(request); 
+    public ResponseEntity<Map<String, Object>> updateVenue(@RequestBody Map<String, Object> requestBody) {
+        Map<String, Object> result = venueService.updateVenue(requestBody); 
         return ResponseEntity.ok(result);
     }
 
     // 경기장 삭제
     @PostMapping("/delete")
-    public ResponseEntity<Map<String, Object>> deleteVenue(@RequestBody Map<String, Object> request) {
-        Map<String, Object> result = venueService.deleteVenue(request); 
+    public ResponseEntity<Map<String, Object>> deleteVenue(@RequestBody Map<String, Object> requestBody) {
+        Map<String, Object> result = venueService.deleteVenue(requestBody); 
         return ResponseEntity.ok(result);
     }
 }

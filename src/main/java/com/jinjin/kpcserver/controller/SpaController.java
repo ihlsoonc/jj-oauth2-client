@@ -15,12 +15,6 @@ import jakarta.servlet.http.HttpServletRequest;
 @Controller
 public class SpaController {
 
-    /*
-     * HomeController 클래스
-     * 특정 경로를 처리하고 index.html로 모든 요청을 포워딩
-     * 경로에 '.'이 없는 모든 요청을 처리합니다.(경로에 .이 포함된 예 .css, .pgn .js등등)
-     */
-
     @Controller
     public class HomeController {
 
@@ -33,7 +27,8 @@ public class SpaController {
          */
         
          @GetMapping(value = {
-            "/kpchome", 
+            "/kpclogin", 
+            "/kpcmain", 
             "/kpcplayer",
             "/kpctraining",
             "/kpcoperation"
@@ -48,24 +43,28 @@ public class SpaController {
 
         // 포워드 플래그 설정
         request.setAttribute("isForwarded", true);
-        // 요청 경로별로 index page로 refirect 
-        if (requestUri.startsWith("/kpchome")) {
-            logger.info("\n\n------------------ /kpchome Request forwarded to /indexkpchome.html ---- url:{}\n",requestUri);
-            return "forward:/indexkpchome.html"; // 리다이렉트
+
+        // 요청 경로별로 index page로 forward 
+
+        if (requestUri.startsWith("/kpclogin")) {
+            logger.info("\n\n------------------ /kpclogin Request forwarded to /indexkpclogin.html ---- url:{}\n",requestUri);
+            return "forward:/indexkpclogin.html"; // 리다이렉트
         }
 
-        // 요청 경로가 "/kpcplayer/"이고, 이미 포워드된 요청이 아닌 경우에만 처리
+        if (requestUri.startsWith("/kpcmain")) {
+            logger.info("\n\n------------------ /kpcmain Request forwarded to /indexkpcmainhtml ---- url:{}\n",requestUri);
+            return "forward:/indexkpcmain.html"; // 리다이렉트
+        }
+
         if (requestUri.startsWith("/kpcplayer"))  {
             logger.info("\n\n------------------ /kpcplayer Request forwarded to /indexkpcplayer.html ---- url:{}\n",requestUri);
             return "forward:/indexkpcplayer.html"; // 리다이렉트
         }
 
-
         if (requestUri.startsWith("/kpctraining")) {
             logger.info("\n\n------------------ /kpctraining Request forwarded to /indexkpctraining.html ---- url:{}\n",requestUri);
             return "forward:/indexkpctraining.html"; // 리다이렉트
         }
-
 
         if (requestUri.startsWith("/kpcoperation")) {
             logger.info("\n\n------------------ /kpcoperation Request forwarded to /indexkpcoperation.html ---- url:{}\n",requestUri);

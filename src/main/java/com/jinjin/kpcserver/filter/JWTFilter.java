@@ -52,6 +52,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.jinjin.kpcserver.user.dto.CustomUserDetails;
 import com.jinjin.kpcserver.user.entity.UserEntity;
+import com.jinjin.kpcserver.error.dto.ErrorResponse;
 import com.jinjin.kpcserver.jwt.service.JWTUtil;
 
 import io.jsonwebtoken.ExpiredJwtException;
@@ -74,6 +75,9 @@ public class JWTFilter extends OncePerRequestFilter {
     private static final Set<String> EXCLUDED_URIS = new HashSet<>(Arrays.asList(
             "/login", "/register",
 
+            //로그인된 userid로 access token을 get
+            "/api/jwt/get-access",
+
             //client에서 결제요청을 하기위해 redirect하거나 결제 후 return 
             "/api/pgstart", "/api/pgreturn",
             "/api/pgstart-mobile", "/api/pgreturn-mobile",
@@ -82,8 +86,8 @@ public class JWTFilter extends OncePerRequestFilter {
             
             //vue build후 수행하는 client url 및 asset등 경로
             "/WEB-INF/views/",
-            "/kpchome","/kpcplayer","/kpctraining","/kpcoperation", 
-            "/indexkpchome.html", "/indexkpcplayer", "/indexkpctraining.html","/indexkpcoperation.html",
+            "/kpclogin","/kpcmain","/kpcplayer","/kpctraining","/kpcoperation", 
+            "/indexkpclogin.html", "/indexkpcmain","/indexkpcplayer", "/indexkpctraining.html","/indexkpcoperation.html",
             "/assets/", "/css/", "/icons/", "/images/", "/favicon.ico",
 
             //access token만료 후 재발급
@@ -122,12 +126,10 @@ public class JWTFilter extends OncePerRequestFilter {
 
         // Authorization 헤더에서 JWT 토큰 추출
         String accessToken = request.getHeader("Authorization");
+
+        // 토큰을 찾을 수 없는 경우
         if (accessToken == null || !accessToken.startsWith("Bearer ")) {
-            // 유효하지 않은 Authorization 헤더 처리
-            logger.warn("\n------   Invalid Authorization header - Request URL: {}", request.getRequestURL());
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType("application/json");
-            response.getWriter().write("{\"errorCode\": \"INVALID_HEADER\", \"message\": \"Missing or invalid Authorization header.\"}");
+            writeErrorResponse(request, response, HttpServletResponse.SC_UNAUTHORIZED, "INVALID_HEADER", "Missing or invalid Authorization header.");
             return;
         }
 
@@ -140,27 +142,19 @@ public class JWTFilter extends OncePerRequestFilter {
         } catch (ExpiredJwtException e) {
             // 만료된 토큰 처리
             logger.info("\n------   Access token expired - Request URL: {}", request.getRequestURL());
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType("application/json");
-            response.getWriter().write("{\"errorCode\": \"ACCESS_EXPIRED\", \"message\": \"Access token expired.\"}");
+            writeErrorResponse(request, response, HttpServletResponse.SC_UNAUTHORIZED, "ACCESS_EXPIRED", "Access token expired.");
             return;
         } catch (Exception e) {
             // 토큰 유효성 검증 오류 처리
+            writeErrorResponse(request, response, HttpServletResponse.SC_UNAUTHORIZED, "TOKEN_VALIDATION_ERROR", "Error validating token.");
             logger.error("\n------   Error validating token: {}", e.getMessage());
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType("application/json");
-            response.getWriter().write("{\"errorCode\": \"TOKEN_VALIDATION_ERROR\", \"message\": \"Error validating token.\"}");
             return;
         }
 
         // 토큰 카테고리 확인
         String category = jwtUtil.getCategory(token);
         if (!"Authorization".equals(category)) {
-            // 잘못된 토큰 카테고리 처리
-            logger.warn("\n------   Invalid access token - Request URL: {}", request.getRequestURL());
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType("application/json");
-            response.getWriter().write("{\"errorCode\": \"ACCESS_INVALID\", \"message\": \"Invalid access token.\"}");
+            writeErrorResponse(request, response, HttpServletResponse.SC_UNAUTHORIZED, "ACCESS_INVALID", "Invalid access token.");
             return;
         }
 
@@ -183,6 +177,15 @@ public class JWTFilter extends OncePerRequestFilter {
 
         // 다음 필터 체인으로 진행
         filterChain.doFilter(request, response);
+    }
+
+    private void writeErrorResponse(HttpServletRequest request, HttpServletResponse response, int status, String errorCode, String message) throws IOException {
+        String requestUri = request.getRequestURI(); 
+        logger.error("\n\n------ {} : {} -- request uri : {}",errorCode, message,requestUri);
+        response.setContentType("application/json; charset=UTF-8"); // UTF-8 설정
+        response.setStatus(status);
+        String errorResponse = new ErrorResponse(status, errorCode, message).toJson();
+        response.getWriter().write(errorResponse);
     }
 }
 

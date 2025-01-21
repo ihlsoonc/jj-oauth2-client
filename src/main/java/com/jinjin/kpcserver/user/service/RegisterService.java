@@ -57,7 +57,7 @@ public class RegisterService {
         Map<String, Object> response = new HashMap<>();
     
         // 중복 사용자 확인
-        Boolean isExist = userRepository.existsByTelno(telno);
+        Boolean isExist = userRepository.existsBytelno(telno);
         if (isExist) {
             throw new CustomDuplicateKeyException("중복된 사용자가 있습니다.");
         }
@@ -75,10 +75,10 @@ public class RegisterService {
         data.setRole(role);
     
         // 저장 및 ID 확인
-        Long newId = userRepository.save(data).getId();
+        String newId = userRepository.save(data).getId();
     
         // 결과 처리
-        if (newId > 0) {
+        if (newId != "") {
             response.put("message", "성공적으로 등록되었습니다.");
             return response;
         } else {

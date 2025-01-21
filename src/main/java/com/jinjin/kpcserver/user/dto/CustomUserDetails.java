@@ -103,6 +103,10 @@ public class CustomUserDetails implements UserDetails {
         return userEntity.getTelno(); // 전화번호 반환
     }
 
+    public String getId() {
+      return userEntity.getId(); // 전화번호 반환
+  }
+
     public String getEmail() {
         return userEntity.getEmail(); // 이메일 반환
     }

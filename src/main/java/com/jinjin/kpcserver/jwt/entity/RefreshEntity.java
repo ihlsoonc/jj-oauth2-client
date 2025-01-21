@@ -14,7 +14,6 @@ public class RefreshEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     private String username;
     private String refresh;
     private Date expiration;
@@ -28,7 +27,6 @@ public class RefreshEntity {
     public void setId(Long id) {
         this.id = id;
     }
-
     public String getUsername() {
         return username;
     }

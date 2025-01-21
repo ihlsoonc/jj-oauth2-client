@@ -5,14 +5,14 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.jinjin.kpcserver.user.entity.UserEntity;
 
 public interface UserRepository extends JpaRepository<UserEntity, Integer> {
-    Boolean existsByUsername(String username);
+    Boolean existsByusername(String username);
     
-    UserEntity findByUsername(String username);
+    UserEntity findByusername(String username);
     
-    UserEntity findByTelno(String telno);
+    UserEntity findBytelno(String telno);
 
-    Boolean existsByTelno(String telno);
+    Boolean existsBytelno(String telno);
 
-    Boolean existsByEmail(String email);
+    Boolean existsByemail(String email);
 }
 

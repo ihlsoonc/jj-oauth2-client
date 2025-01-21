@@ -8,8 +8,8 @@
  * 주요 필드 및 메서드 설명:
  * 1. jwtUtil:
  *    - JWT 관련 작업을 처리하는 유틸리티 객체
- * 2. refreshRepository:
- *    - Refresh 토큰 관리에 필요한 데이터베이스 레포지토리
+ * 2. refreshRepository:accessRepository
+ *    - 토큰 관리에 필요한 데이터베이스 레포지토리
  * 3. jwtProperties:
  *    - JWT 관련 설정 정보를 보관하는 프로퍼티 객체
  * 4. securityFilterChain(HttpSecurity http, MvcRequestMatcher.Builder mvc):
@@ -30,11 +30,9 @@
 
 /**
  * 주요 필터 추가:
- * 1. LoginFilter:
- *    - 로그인 요청 처리
+ * 1. LoginFilter: 로그인 요청 처리
  *    - Access Token 및 Refresh Token 발급
  * 2. JWTFilter:
- *    - JWT 인증 필터
  *    - 요청의 JWT 토큰을 검증하여 사용자 인증
  * 3. CustomLogoutFilter:
  *    - 로그아웃 요청 처리
@@ -43,23 +41,6 @@
  *    - 요청 정보(URI, 메서드, 헤더 등)를 로깅
  */
 
-/**
- * 주요 권한 제어:
- * - `/login`, `/register`, `/reissue-access-token` 등 특정 엔드포인트는 모든 사용자에게 허용
- * - 기타 모든 요청은 인증된 사용자만 접근 가능
- */
-
-/**
- * 활용 목적:
- * - Spring Security를 활용한 JWT 기반 인증 및 권한 관리
- * - RESTful API 및 무상태 세션 환경에서의 보안 강화
- */
-
-/**
- * 주의 사항:
- * - 권한 제어가 정확히 설정되었는지 확인
- * - CORS 정책이 클라이언트 애플리케이션과 호환되는지 점검
- */
 
  package com.jinjin.kpcserver.config;
 
@@ -69,6 +50,7 @@ import com.jinjin.kpcserver.filter.JWTFilter;
 import com.jinjin.kpcserver.filter.LoginFilter;
 import com.jinjin.kpcserver.filter.RequestLoggingFilter;
 import com.jinjin.kpcserver.jwt.repository.RefreshRepository;
+import com.jinjin.kpcserver.jwt.repository.AccessRepository;
 import com.jinjin.kpcserver.jwt.service.JWTUtil;
 
 import org.springframework.core.env.Environment;
@@ -86,8 +68,6 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.security.web.authentication.logout.LogoutFilter;
 import org.springframework.security.web.servlet.util.matcher.MvcRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.servlet.config.annotation.CorsRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.handler.HandlerMappingIntrospector;
 
 import java.util.Arrays;
@@ -100,6 +80,7 @@ import org.slf4j.LoggerFactory;
 
 @Configuration
 @EnableWebSecurity
+// @AllArgsConstructor
 public class SecurityConfig {
 
     Logger logger = LoggerFactory.getLogger(SecurityConfig.class);
@@ -116,6 +97,9 @@ public class SecurityConfig {
     // RefreshRepository: Refresh 토큰의 데이터베이스 저장소
     private final RefreshRepository refreshRepository;
 
+    // AccessRepository: Access 토큰의 데이터베이스 저장소
+    private final AccessRepository accessRepository;
+
     // Environment: 애플리케이션의 환경 정보 객체, 설정 파일(application.properties 등)의 값을 읽어올 수 있음
     private final Environment environment;
 
@@ -127,6 +111,7 @@ public class SecurityConfig {
             JwtProperties jwtProperties,
             JWTUtil jwtUtil,
             RefreshRepository refreshRepository,
+            AccessRepository accessRepository,
             Environment environment,
             ClientProperties clientProperties
     ) {
@@ -134,6 +119,7 @@ public class SecurityConfig {
         this.jwtProperties = jwtProperties;
         this.jwtUtil = jwtUtil;
         this.refreshRepository = refreshRepository;
+        this.accessRepository = accessRepository;
         this.environment = environment;
         this.clientProperties =clientProperties;
     }
@@ -142,17 +128,16 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http, MvcRequestMatcher.Builder mvc) throws Exception {
         String serverPortStr = environment.getProperty("server.port", "8080"); // 'server.port' 값을 가져오고 기본값은 8080으로 설정
         int serverPort = Integer.parseInt(serverPortStr); // 문자열을 정수로 변환
-        String cspPolicy = String.format("frame-ancestors 'self' http://localhost:%d", serverPort);
+        String cspPolicy = String.format("frame-ancestors 'self' http://localhost:%d", serverPort); //iframe정책 설정용
 
         // 비활성화 설정
         http.csrf(AbstractHttpConfigurer::disable)      // CSRF 보호 비활성화
             .httpBasic(AbstractHttpConfigurer::disable)     // HTTP Basic 인증 비활성화
             .formLogin(AbstractHttpConfigurer::disable);       // Form-based 로그인 비활성화
-
             
         // CORS 설정
         http.cors(cors -> cors.configurationSource(request -> {
-            CorsConfiguration configuration = new CorsConfiguration(); // 새로운 CORS 설정 객체 생성
+            CorsConfiguration configuration = new CorsConfiguration();
             List<String> allowedOrigins;
             try {
                 allowedOrigins = clientProperties.getWebPorts().stream()   //client web port
@@ -171,14 +156,15 @@ public class SecurityConfig {
             configuration.setExposedHeaders(Arrays.asList("Authorization")); // 클라이언트에 노출할 헤더 설정
             
             // CORS 설정 로깅
-            logger.info("\n------------------  CORS Configuration allowed Origins: {}\n", configuration.getAllowedOrigins());
+            // logger.info("\n------------------  CORS Configuration allowed Origins: {}\n", configuration.getAllowedOrigins());
             return configuration; // 완성된 CORS 설정 반환
         }));
   
-        // 권한 및 인증 설정 .permitlAll()도 filter chain을 거치므로 jwtfilter의 shouldnotFiler에 기술
+        // 권한 및 인증 설정 .permitlAll()도 filter chain을 거치므로 jwtfilter의 shouldnotFiler에 기술해야 한다.
         http.authorizeHttpRequests(authorize -> authorize
                 .requestMatchers(mvc.pattern("/login")).permitAll()
                 .requestMatchers(mvc.pattern("/register")).permitAll()
+                .requestMatchers(mvc.pattern("/api/jwt/get-access")).permitAll()
                 .requestMatchers(mvc.pattern("/api/user/get-telno-count")).permitAll()
                 .requestMatchers(mvc.pattern("/api/user/get-email-count")).permitAll()
                 .requestMatchers(mvc.pattern("/api/sendsms/send-auth-code")).permitAll()
@@ -188,9 +174,9 @@ public class SecurityConfig {
                 /* 
                 * client(vue) 프로그램 build 후 수행되는 path, .
                 */
-                .requestMatchers("/indexkpchome.html", "/indexkpcplayer.html","/indexkpctraining.html","/indexkpcoperation.html").permitAll() // 경로 허용
-                .requestMatchers("/kpchome","/kpcplayer","/kpctraining","/kpcoperation").permitAll() // 경로 허용
-                .requestMatchers("/WEB-INF/**","/WEB-INF/views/**","/assets/**","/css/**", "/icons/**","/images/**","/favicon.ico").permitAll() // /assets/** 경로 허용
+                .requestMatchers("/indexkpclogin.html","/indexkpcmain.html", "/indexkpcplayer.html","/indexkpctraining.html","/indexkpcoperation.html").permitAll() 
+                .requestMatchers("/kpclogin","/kpcmain","/kpcplayer","/kpctraining","/kpcoperation").permitAll() 
+                .requestMatchers("/WEB-INF/**","/WEB-INF/views/**","/assets/**","/css/**", "/icons/**","/images/**","/favicon.ico").permitAll() 
                 .requestMatchers("/error/**").permitAll() // 에러 경로 허용
                 .anyRequest().authenticated()
         );
@@ -206,7 +192,7 @@ public class SecurityConfig {
         );
 
         // 필터 추가 
-        http.addFilterAt(new LoginFilter(authenticationManager(authConfiguration), refreshRepository, jwtUtil, jwtProperties), UsernamePasswordAuthenticationFilter.class);
+        http.addFilterAt(new LoginFilter(authenticationManager(authConfiguration), refreshRepository, accessRepository, jwtUtil, jwtProperties), UsernamePasswordAuthenticationFilter.class);
         http.addFilterBefore(new JWTFilter(jwtUtil), LoginFilter.class);
         http.addFilterBefore(new CustomLogoutFilter(jwtUtil, refreshRepository), LogoutFilter.class);
         http.addFilterBefore(new RequestLoggingFilter(), UsernamePasswordAuthenticationFilter.class);
@@ -230,18 +216,5 @@ public class SecurityConfig {
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfiguration) throws Exception {
         return authConfiguration.getAuthenticationManager();
     }
-
-    // @Bean
-    // public WebMvcConfigurer corsConfigurer() {
-    //     return new WebMvcConfigurer() {
-    //         @Override
-    //         public void addCorsMappings(CorsRegistry registry) {
-    //             registry.addMapping("/kpchome/**")
-    //                     .allowedOrigins("http://localhost:9001")
-    //                     .allowedMethods("GET", "POST");
-    //         }
-    //     };
-    // }
-
 
 }

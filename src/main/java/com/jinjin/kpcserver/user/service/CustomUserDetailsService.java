@@ -17,8 +17,8 @@ import com.jinjin.kpcserver.user.repository.UserRepository;
 //    - 데이터가 없을 경우 예외(`UsernameNotFoundException`) 발생
 
 // 2. UserRepository 사용:
-//    - `findByTelno(String telno)` 메서드를 호출하여 전화번호 기반 사용자 정보를 조회
-//    - 필요에 따라 `findByUsername(String username)`으로 변경 가능 (주석 참고)
+//    - `findBytelno(String telno)` 메서드를 호출하여 전화번호 기반 사용자 정보를 조회
+//    - 필요에 따라 `findByusername(String username)`으로 변경 가능 (주석 참고)
 
 // 3. CustomUserDetails 객체 반환:
 //    - 조회된 사용자 정보를 담은 `UserEntity` 객체를 래핑하여 Spring Security 인증에서 사용
@@ -33,8 +33,8 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        UserEntity userData = userRepository.findByTelno(username);             //전화번호로 사용자 로그인
-        // UserEntity userData = userRepository.findByUsername(username);       //사용자 이름으로 로그인
+        UserEntity userData = userRepository.findBytelno(username);             //전화번호로 사용자 로그인
+        // UserEntity userData = userRepository.findByusername(username);       //사용자 이름으로 로그인
         // 사용자 데이터 출력
         if (userData == null) {
             throw new UsernameNotFoundException("UserEntity cannot be null");

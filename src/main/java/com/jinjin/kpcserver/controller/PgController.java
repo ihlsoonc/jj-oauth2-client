@@ -4,7 +4,6 @@ import com.jinjin.kpcserver.payment.PgProperties;
 import com.jinjin.kpcserver.payment.service.PgService;
 import com.jinjin.kpcserver.payment.service.PgServiceMobile;
 
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
@@ -30,30 +29,29 @@ public class PgController {
 
     //결제 요청 : PC
     @GetMapping("/pgstart")
-    public ModelAndView pgStartGet(@RequestParam Map<String, Object> request) {
-        ModelAndView pgstart = pgService.pgStart(request);
+    public ModelAndView pgStartGet(@RequestParam Map<String, Object> params) {
+        ModelAndView pgstart = pgService.pgStart(params);
         return pgstart;
     }
 
     //결제 요청에 대한 응답 및 승인 요청 : PC
     @GetMapping("/pgstart-mobile")
-    public ModelAndView pgStartGetMobile(@RequestParam Map<String, Object> request) {
-        ModelAndView pgstart = pgServiceMobile.pgStartMobile(request);
+    public ModelAndView pgStartGetMobile(@RequestParam Map<String, Object> params) {
+        ModelAndView pgstart = pgServiceMobile.pgStartMobile(params);
         return pgstart;
     }
-
     
     //결제 요청 : mobile
     @PostMapping("/pgreturn")
-    public ModelAndView pgReturnPost(@RequestBody String request) {
-        ModelAndView pgreturn = pgService.pgReturn(request);
+    public ModelAndView pgReturnPost(@RequestBody String requestBody) {
+        ModelAndView pgreturn = pgService.pgReturn(requestBody);
         return pgreturn;
     }
 
     //결제 요청에 대한 응답 및 승인 요청 : mobile
     @PostMapping("/pgreturn-mobile")
-    public ModelAndView pgReturnPostMobile(@RequestBody String request) {
-        ModelAndView pgreturn = pgServiceMobile.pgReturnMobile(request);
+    public ModelAndView pgReturnPostMobile(@RequestBody String requestBody) {
+        ModelAndView pgreturn = pgServiceMobile.pgReturnMobile(requestBody);
         return pgreturn;
     }
 
@@ -64,7 +62,5 @@ public class PgController {
         pgclose.setViewName(pgProperties.getView("close"));
         return pgclose;
     }
-    
-        
 }
 

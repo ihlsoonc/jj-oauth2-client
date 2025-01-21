@@ -2,6 +2,7 @@ package com.jinjin.kpcserver.user.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 /*
  * 사용자 테이블
@@ -11,8 +12,8 @@ import java.time.LocalDateTime;
 public class UserEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // 자동 생성
-    private Long id; // 엔티티의 고유 식별자
+    @Column(name = "id", unique = true, nullable = false, updatable = false)
+    private String id; // UUID로 생성된 고유 식별자
     private String username; // 사용자 이름
     private String email;    // 이메일
     private String password; // 비밀번호
@@ -21,23 +22,24 @@ public class UserEntity {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt; // 생성 시간
-    
+
     @Override
     public String toString() {
         return "UserEntity{" +
-                "id=" + id +
                 ", username='" + username + '\'' +
                 ", email='" + email + '\'' +
                 ", telno='" + telno + '\'' +
                 ", role='" + role + '\'' +
+                "id='" + id +
                 '}';
     }
+
     // Getter와 Setter
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -92,6 +94,9 @@ public class UserEntity {
     // Entity가 persist되기 전 실행
     @PrePersist
     protected void onCreate() {
+        if (this.id == null) {
+            this.id = UUID.randomUUID().toString(); // UUID를 고유 ID로 생성
+        }
         this.createdAt = LocalDateTime.now();
     }
 }
