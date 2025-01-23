@@ -1,1 +1,0 @@
-import{y as E}from"./index-BsIv9sTT.js";const e="http://localhost:9002",p=E({LOGOUT:`${e}/logout`,GET_ALL_VENUES:`${e}/api/kpcnrm/venue/getall`,ADD_VENUE:`${e}/api/kpcnrm/venue/add`,UPDATE_VENUE:`${e}/api/kpcnrm/venue/update`,DELETE_VENUE:`${e}/api/kpcnrm/venue/delete`});export{p as A};

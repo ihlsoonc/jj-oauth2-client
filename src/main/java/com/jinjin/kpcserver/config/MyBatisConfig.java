@@ -42,9 +42,7 @@ import javax.sql.DataSource;
   "com.jinjin.kpcserver.kpcnrm.mapper", 
   "com.jinjin.kpcserver.kpcpdm.mapper",
   "com.jinjin.kpcserver.kpcmain.mapper",
-    "com.jinjin.kpcserver.user.mapper",
-        "com.jinjin.kpcserver.bid.mapper",
-            "com.jinjin.kpcserver.common.payment.mapper"
+  "com.jinjin.kpcserver.common.alimtalk.mapper"
 })
 
 public class MyBatisConfig {

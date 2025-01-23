@@ -46,7 +46,7 @@
 
 import com.jinjin.kpcserver.common.filter.CustomLogoutFilter;
 import com.jinjin.kpcserver.common.filter.JWTFilter;
-import com.jinjin.kpcserver.common.filter.LoginFilter;
+// import com.jinjin.kpcserver.common.filter.LoginFilter;
 import com.jinjin.kpcserver.common.filter.RequestLoggingFilter;
 import com.jinjin.kpcserver.common.jwt.JwtProperties;
 import com.jinjin.kpcserver.common.jwt.repository.AccessRepository;
@@ -162,20 +162,13 @@ public class SecurityConfig {
   
         // 권한 및 인증 설정 .permitlAll()도 filter chain을 거치므로 jwtfilter의 shouldnotFiler에 기술해야 한다.
         http.authorizeHttpRequests(authorize -> authorize
-                .requestMatchers(mvc.pattern("/login")).permitAll()
-                .requestMatchers(mvc.pattern("/register")).permitAll()
                 .requestMatchers(mvc.pattern("/api/kpcmain/jwt/get-access")).permitAll()
-                .requestMatchers(mvc.pattern("/api/user/get-telno-count")).permitAll()
-                .requestMatchers(mvc.pattern("/api/user/get-email-count")).permitAll()
-                .requestMatchers(mvc.pattern("/api/sendsms/send-auth-code")).permitAll()
-                .requestMatchers(mvc.pattern("/api/sendsms/verify-code")).permitAll()
                 .requestMatchers(mvc.pattern("/reissue-access-token")).permitAll()
-                .requestMatchers(mvc.pattern("/api/pg**")).permitAll()
+
                 /* 
                 * client(vue) 프로그램 build 후 수행되는 path, .
                 */
-                .requestMatchers("/indexkpclogin.html","/indexkpcmain.html", "/indexkpcplayer.html","/indexkpctraining.html","/indexkpcoperation.html").permitAll() 
-                .requestMatchers("/kpclogin","/kpcmain","/kpcplayer","/kpctraining","/kpcoperation").permitAll() 
+                .requestMatchers("/kpcmain","/index.html").permitAll() 
                 .requestMatchers("/WEB-INF/**","/WEB-INF/views/**","/assets/**","/css/**", "/icons/**","/images/**","/favicon.ico").permitAll() 
                 .requestMatchers("/error/**").permitAll() // 에러 경로 허용
                 .anyRequest().authenticated()
@@ -192,8 +185,8 @@ public class SecurityConfig {
         );
 
         // 필터 추가 
-        http.addFilterAt(new LoginFilter(authenticationManager(authConfiguration), refreshRepository, accessRepository, jwtUtil, jwtProperties), UsernamePasswordAuthenticationFilter.class);
-        http.addFilterBefore(new JWTFilter(jwtUtil), LoginFilter.class);
+        // JWT 인증 필터 (로그인 이후의 요청을 처리하기 위한 필터)
+        http.addFilterBefore(new JWTFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
         http.addFilterBefore(new CustomLogoutFilter(jwtUtil, refreshRepository), LogoutFilter.class);
         http.addFilterBefore(new RequestLoggingFilter(), UsernamePasswordAuthenticationFilter.class);
         return http.build();

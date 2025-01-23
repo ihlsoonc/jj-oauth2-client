@@ -6,7 +6,6 @@ import java.util.List;
 
 @Mapper
 public interface KpcnrmVenueMapper {
-
     // 특정 경기장 조회
     Map<String, Object> getVenueByCode(Map<String, Object> params);
 

@@ -58,7 +58,6 @@ public class AlimtalkService {
 
     private RestTemplate restTemplate = new RestTemplate();
 
-    @SuppressWarnings("deprecation")
     public String getAccessToken() {
         logger.info("getAccessToken 메서드 시작");
 

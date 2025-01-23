@@ -50,10 +50,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import com.jinjin.kpcserver.user.dto.CustomUserDetails;
-import com.jinjin.kpcserver.user.entity.UserEntity;
 import com.jinjin.kpcserver.common.error.dto.ErrorResponse;
 import com.jinjin.kpcserver.common.jwt.service.JWTUtil;
+import com.jinjin.kpcserver.common.user.dto.CustomUserDetails;
+import com.jinjin.kpcserver.common.user.entity.UserEntity;
 
 import io.jsonwebtoken.ExpiredJwtException;
 
@@ -73,29 +73,18 @@ public class JWTFilter extends OncePerRequestFilter {
 
     // JWTFilter 제외 대상 URI Set
     private static final Set<String> EXCLUDED_URIS = new HashSet<>(Arrays.asList(
-            "/login", "/register",
-
+            
             //로그인된 userid로 access token을 get
             "/api/kpcmain/jwt/get-access",
-
-            //client에서 결제요청을 하기위해 redirect하거나 결제 후 return 
-            "/api/pgstart", "/api/pgreturn",
-            "/api/pgstart-mobile", "/api/pgreturn-mobile",
-            //결제 종료 후 return용 
-           "/bidseats", 
-            
+    
             //vue build후 수행하는 client url 및 asset등 경로
+            "/kpcmain", "/index.html",
             "/WEB-INF/views/",
-            "/kpclogin","/kpcmain","/kpcplayer","/kpctraining","/kpcoperation", 
-            "/indexkpclogin.html", "/indexkpcmain","/indexkpcplayer", "/indexkpctraining.html","/indexkpcoperation.html",
             "/assets/", "/css/", "/icons/", "/images/", "/favicon.ico",
 
             //access token만료 후 재발급
-           "/reissue-access-token",
+           "/reissue-access-token"
 
-            // 사용자 등록시 전화번호, 이메일 중복 확인 및 인증을 위해 아래 포함
-            "/api/user/get-email-count", "/api/user/get-telno-count", 
-            "/api/sendsms/send-auth-code", "/api/sendsms/verify-code"
     ));
 
     public JWTFilter(JWTUtil jwtUtil) {
