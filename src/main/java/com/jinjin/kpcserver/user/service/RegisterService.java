@@ -6,10 +6,10 @@ import java.util.Map;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.jinjin.kpcserver.common.error.service.ExceptionService.*;
 import com.jinjin.kpcserver.user.dto.UserRegistrationDto;
 import com.jinjin.kpcserver.user.entity.UserEntity;
 import com.jinjin.kpcserver.user.repository.UserRepository;
-import com.jinjin.kpcserver.error.service.ExceptionService.*;
 
 /* 주요 메서드 설명 */
 /* 1. RegisterService 생성자:

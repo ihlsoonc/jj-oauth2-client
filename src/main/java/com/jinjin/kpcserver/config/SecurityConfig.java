@@ -44,14 +44,14 @@
 
  package com.jinjin.kpcserver.config;
 
-import com.jinjin.kpcserver.jwt.JwtProperties;
-import com.jinjin.kpcserver.filter.CustomLogoutFilter;
-import com.jinjin.kpcserver.filter.JWTFilter;
-import com.jinjin.kpcserver.filter.LoginFilter;
-import com.jinjin.kpcserver.filter.RequestLoggingFilter;
-import com.jinjin.kpcserver.jwt.repository.RefreshRepository;
-import com.jinjin.kpcserver.jwt.repository.AccessRepository;
-import com.jinjin.kpcserver.jwt.service.JWTUtil;
+import com.jinjin.kpcserver.common.filter.CustomLogoutFilter;
+import com.jinjin.kpcserver.common.filter.JWTFilter;
+import com.jinjin.kpcserver.common.filter.LoginFilter;
+import com.jinjin.kpcserver.common.filter.RequestLoggingFilter;
+import com.jinjin.kpcserver.common.jwt.JwtProperties;
+import com.jinjin.kpcserver.common.jwt.repository.AccessRepository;
+import com.jinjin.kpcserver.common.jwt.repository.RefreshRepository;
+import com.jinjin.kpcserver.common.jwt.service.JWTUtil;
 
 import org.springframework.core.env.Environment;
 import org.springframework.context.annotation.Bean;
@@ -164,7 +164,7 @@ public class SecurityConfig {
         http.authorizeHttpRequests(authorize -> authorize
                 .requestMatchers(mvc.pattern("/login")).permitAll()
                 .requestMatchers(mvc.pattern("/register")).permitAll()
-                .requestMatchers(mvc.pattern("/api/jwt/get-access")).permitAll()
+                .requestMatchers(mvc.pattern("/api/kpcmain/jwt/get-access")).permitAll()
                 .requestMatchers(mvc.pattern("/api/user/get-telno-count")).permitAll()
                 .requestMatchers(mvc.pattern("/api/user/get-email-count")).permitAll()
                 .requestMatchers(mvc.pattern("/api/sendsms/send-auth-code")).permitAll()

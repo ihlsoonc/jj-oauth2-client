@@ -31,12 +31,22 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
-import com.jinjin.kpcserver.interceptor.MyBatisLoggingInterceptor; // sql logging용
+
+import com.jinjin.kpcserver.common.interceptor.MyBatisLoggingInterceptor;
 
 import javax.sql.DataSource;
 
 @Configuration
-@MapperScan("com.jinjin.kpcserver.mapper")  // Mapper 인터페이스 경로
+@MapperScan({
+  "com.jinjin.kpcserver.kpcdom.mapper", 
+  "com.jinjin.kpcserver.kpcnrm.mapper", 
+  "com.jinjin.kpcserver.kpcpdm.mapper",
+  "com.jinjin.kpcserver.kpcmain.mapper",
+    "com.jinjin.kpcserver.user.mapper",
+        "com.jinjin.kpcserver.bid.mapper",
+            "com.jinjin.kpcserver.common.payment.mapper"
+})
+
 public class MyBatisConfig {
 
   @Bean

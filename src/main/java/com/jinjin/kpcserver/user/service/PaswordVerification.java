@@ -4,8 +4,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.jinjin.kpcserver.mapper.UserMapper;
-import com.jinjin.kpcserver.error.service.ExceptionService.*;
+import com.jinjin.kpcserver.common.error.service.ExceptionService.*;
+import com.jinjin.kpcserver.user.mapper.UserMapper;
 
 import java.util.Map;
 
