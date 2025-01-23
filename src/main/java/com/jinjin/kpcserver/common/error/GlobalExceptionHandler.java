@@ -149,10 +149,10 @@ public class GlobalExceptionHandler {
     }
 
     // VerificationException을 처리
-    // 사용자 인증 또는 검증 실패 시 발생하며, HTTP 상태 코드는 401
+    // 인증코드 입력 불일치 또는 검증 실패 시 발생하며, HTTP 상태 코드는 400
     @ExceptionHandler(VerificationException.class)
     public ResponseEntity<ErrorResponse> handleVerificationException(VerificationException ex) {
-        return buildErrorResponse(ex.getMessage(), HttpStatus.UNAUTHORIZED);
+        return buildErrorResponse(ex.getMessage(), HttpStatus.BAD_REQUEST);
     }
 
     // NoSuchAlgorithmException을 처리

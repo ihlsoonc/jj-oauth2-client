@@ -1,0 +1,1 @@
+import{y as a}from"./index-CS-NtzH9.js";const e="http://localhost:9002",E=a({LOGOUT:`${e}/logout`,DOWNLOAD_IMAGE:`${e}/api/files/download`,UPLOAD_IMAGE:`${e}/api/files/upload`,GET_ALL_VENUES:`${e}/api/kpcnrm/venue/getall`,ADD_VENUE:`${e}/api/kpcnrm/venue/add`,UPDATE_VENUE:`${e}/api/kpcnrm/venue/update`,DELETE_VENUE:`${e}/api/kpcnrm/venue/delete`});export{E as A};
