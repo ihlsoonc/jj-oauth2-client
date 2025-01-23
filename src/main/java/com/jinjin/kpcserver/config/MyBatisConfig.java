@@ -63,8 +63,21 @@ public class MyBatisConfig {
       
       return sessionFactoryBean.getObject();
   }
+
     @Bean
     public SqlSessionTemplate sqlSessionTemplate(SqlSessionFactory sqlSessionFactory) {
         return new SqlSessionTemplate(sqlSessionFactory);
     }
 }
+
+
+  //     // Mapper XML 파일 경로 설정, 현재 여기도 지정하고 application.properties에도 지정했지만 mapper/ 바로 밑에 있어야 찾음.
+  //     sessionFactoryBean.setMapperLocations(
+  //         new PathMatchingResourcePatternResolver().getResources(
+  //             "classpath:mapper/kpcmain/*.xml," +
+  //             "classpath:mapper/kpcnrm/*.xml," +
+  //             "classpath:mapper/kpcpdm/*.xml," +
+  //             "classpath:mapper/kpcdom/*.xml," +
+  //             "classpath:mapper/common/*.xml"
+  //         )
+  //     );

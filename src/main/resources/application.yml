@@ -12,13 +12,6 @@
 # sql과 파라메터를 로깅하려면 yes 아니면 no
 sqlLogging: "yes"
  
-# API 서버의 기본 URL (spring boot 수행port)
-# inicis 결제 후 return url에서 사용함
-baseUrl: "http://localhost:9001/api"
-
-# quasar 서버 기본 URL, quasar build 후 spring boot와 같은 port를 사용하는 경우에는 port번호를 수정함.
-# inicis 결제 후 return url에서 사용함
-webBaseUrl: "http://localhost:9001"
 
 # 첨부 화일(이미지) upload directory
 file:
