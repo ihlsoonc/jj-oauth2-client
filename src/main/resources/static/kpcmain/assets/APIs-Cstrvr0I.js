@@ -1,0 +1,1 @@
+import{b as a}from"./index-N2Pbcl1Z.js";const e="http://localhost:9002",p=a({LOGOUT:`${e}/logout`,DOWNLOAD_IMAGE:`${e}/api/files/download`,UPLOAD_IMAGE:`${e}/api/files/upload`,GET_ALL_VENUES:`${e}/api/kpcdom/venue/getall`,ADD_VENUE:`${e}/api/kpcdom/venue/add`,UPDATE_VENUE:`${e}/api/kpcdom/venue/update`,DELETE_VENUE:`${e}/api/kpcdom/venue/delete`});export{p as A};
