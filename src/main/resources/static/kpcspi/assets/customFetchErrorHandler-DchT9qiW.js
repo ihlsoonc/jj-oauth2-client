@@ -1,3 +1,0 @@
-import{D as e}from"./index-DyX5va5E.js";const s=(a,t)=>{if(a.data&&a.data.message==="NETWORK_ERROR"){t.value="서버 연결에 문제가 있습니다. 네트워크 상태를 확인해 주세요.";return}if(a.status===403||a.status===401)if(a.data.message=="REFRESH_INVALID"){t.value=`세션이 만료되었습니다. 
-로그아웃 후 다시 로그인해 주세요.`,e.create({title:"오류",message:t.value,ok:{label:"확인",color:"primary"},persistent:!0});return}else{t.value=`세션이 유효하지 않거나 권한이 없습니다. 
-로그아웃 후 다시 로그인해 주세요.`,e.create({title:"오류",message:t.value,ok:{label:"확인",color:"primary"},persistent:!0});return}else a.data?(t.value=a.data.message||"오류가 발생하였습니다. 고객 지원에 문의하세요.",e.create({title:"오류",message:a.data.message,ok:{label:"확인",color:"warning"}}).onOk(()=>{})):t.value="오류가 발생하였습니다. 고객 지원에 문의하세요."};export{s as c};
