@@ -1,1 +1,0 @@
-import{r as p}from"./index-_WH1OHXz.js";const e="http://localhost:9002",E=p({LOGOUT:`${e}/logout`,DOWNLOAD_IMAGE:`${e}/api/files/download`,UPLOAD_IMAGE:`${e}/api/files/upload`,GET_ALL_VENUES:`${e}/api/kpcpdm/venue/getall`,ADD_VENUE:`${e}/api/kpcpdm/venue/add`,UPDATE_VENUE:`${e}/api/kpcpdm/venue/update`,DELETE_VENUE:`${e}/api/kpcpdm/venue/delete`});export{E as A};
