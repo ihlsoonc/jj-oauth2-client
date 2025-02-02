@@ -37,9 +37,17 @@ public class KpcNrmSlctnPbancEvlIdctBscController {
         return ResponseEntity.ok(result);
     }
 
+    //일괄 삭제 및 삽입
     @PostMapping("/batch-insert")
     public ResponseEntity<Map<String, Object>> batchInsertNrmSlctnPbancEvlIdct(@RequestBody List<Map<String, Object>> requestBody) {
         Map<String, Object> result = pbancEvlService.batchInsertNrmSlctnPbancEvlIdctBsc(requestBody);
+        return ResponseEntity.ok(result);
+    }
+
+    //일괄 삭제
+    @PostMapping("/batch-delete")
+    public ResponseEntity<Map<String, Object>> batchDeleteNrmSlctnPbancEvlIdct(@RequestBody Map<String, Object> requestBody) {
+        Map<String, Object> result = pbancEvlService.batchDeleteNrmSlctnPbancEvlIdctBsc(requestBody);
         return ResponseEntity.ok(result);
     }
 

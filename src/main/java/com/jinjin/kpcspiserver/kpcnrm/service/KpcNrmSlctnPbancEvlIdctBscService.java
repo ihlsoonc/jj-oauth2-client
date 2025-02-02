@@ -73,15 +73,37 @@ public class KpcNrmSlctnPbancEvlIdctBscService {
         }
     }
 
+    // 일괄 삭제
+    public Map<String, Object> batchDeleteNrmSlctnPbancEvlIdctBsc(Map<String, Object> params) {
     
+        try {
+
+            // 공통 키 추출
+            Map<String, Object> keyParams = new HashMap<>();
+            keyParams.put("CLS_CD", params.get("CLS_CD"));
+            keyParams.put("SLCTN_YR", params.get("SLCTN_YR"));
+            keyParams.put("SLCTN_PBANC_SN", params.get("SLCTN_PBANC_SN"));
+    
+            // 기존 데이터 삭제
+            evlIdctMapper.deleteNrmSlctnPbancEvlIdctBsc(keyParams);
+            Map<String, Object> response = new HashMap<>();
+            response.put("message", "데이터가 성공적으로 삭제되었습니다.");
+            return response;
+
+        } catch (ZeroAffectedRowException e) {
+            throw e;
+        } catch (DuplicateKeyException e) {
+            throw new CustomDuplicateKeyException("중복된 데이터가 있습니다. 입력 값을 확인하세요.");
+        } catch (Exception e) {
+            throw new DataAccessException("데이터 삽입 중 오류가 발생하였습니다.", e);
+        }
+    }
+
     public Map<String, Object> batchInsertNrmSlctnPbancEvlIdctBsc(List<Map<String, Object>> paramsList) {
-        log.info("batchInsertNrmSlctnPbancEvlIdctBsc - 시작");
-        log.info("입력된 데이터 크기: {}", paramsList.size());
     
         try {
             // 입력된 데이터가 없는 경우 처리
             if (paramsList == null || paramsList.isEmpty()) {
-                log.warn("입력된 데이터가 비어있습니다.");
                 throw new BadRequestException("입력된 데이터가 비어있습니다.");
             }
     
@@ -92,44 +114,32 @@ public class KpcNrmSlctnPbancEvlIdctBscService {
             keyParams.put("SLCTN_PBANC_SN", paramsList.get(0).get("SLCTN_PBANC_SN"));
     
             // 기존 데이터 삭제
-            log.info("데이터 삭제 시작: {}", keyParams);
-            int deletedRows = evlIdctMapper.deleteNrmSlctnPbancEvlIdctBsc(keyParams);
-            log.info("기존 데이터 {}개 삭제 완료", deletedRows);
+            evlIdctMapper.deleteNrmSlctnPbancEvlIdctBsc(keyParams);
     
             // 데이터 삽입
             int totalAffectedRows = 0;
             for (int i = 0; i < paramsList.size(); i++) {
                 Map<String, Object> params = paramsList.get(i);
-                log.debug("처리 중인 데이터 {}: {}", i + 1, params);
-    
                 int affectedRows = evlIdctMapper.insertNrmSlctnPbancEvlIdctBsc(params);
-                log.info("데이터 {} 처리 결과: {}개의 행이 추가됨", i + 1, affectedRows);
-    
                 totalAffectedRows += affectedRows;
             }
     
             if (totalAffectedRows > 0) {
-                log.info("총 {}개의 데이터가 성공적으로 등록되었습니다.", totalAffectedRows);
                 Map<String, Object> response = new HashMap<>();
                 response.put("message", "총 " + totalAffectedRows + "개의 데이터가 성공적으로 등록되었습니다.");
                 return response;
             } else {
-                log.warn("등록된 데이터가 없습니다.");
                 throw new ZeroAffectedRowException("등록된 데이터가 없습니다.");
             }
         } catch (ZeroAffectedRowException e) {
-            log.error("ZeroAffectedRowException 발생: {}", e.getMessage());
             throw e;
         } catch (DuplicateKeyException e) {
-            log.error("DuplicateKeyException 발생: {}", e.getMessage());
             throw new CustomDuplicateKeyException("중복된 데이터가 있습니다. 입력 값을 확인하세요.");
         } catch (Exception e) {
-            log.error("Exception 발생: {}", e.getMessage(), e);
             throw new DataAccessException("데이터 삽입 중 오류가 발생하였습니다.", e);
         }
     }
     
-
     // 데이터 수정
     public Map<String, Object> updateNrmSlctnPbancEvlIdctBsc(Map<String, Object> requestBody) {
         try {

@@ -40,20 +40,7 @@
     <!-- Key로 단일건 조회 -->
     <select id="selectNrmSlctnPbancBsc" parameterType="hashmap" resultType="hashmap">
         SELECT 
-            b.CLS_CD,
-            b.SLCTN_YR,
-            b.SLCTN_SE_ID,
-            b.SLCTN_PBANC_SN,
-            b.ATHL_SE_ID,
-            b.TTL,
-            b.PIC_NM,
-            b.PIC_EML_ADDR,
-            b.PIC_DEPT_NM,
-            b.REG_YMD,
-            b.BGNG_YMD,
-            b.END_YMD,
-            b.DTL_CN,
-            b.RMRK_CN
+                *
         FROM 
             tb_nrm_slctn_pbanc_bsc b
         WHERE 

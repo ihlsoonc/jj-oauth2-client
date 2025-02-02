@@ -1,0 +1,1 @@
+function t(){let c=Object.create(null);return{getCache:(e,n)=>c[e]===void 0?c[e]=typeof n=="function"?n():n:c[e],setCache(e,n){c[e]=n},hasCache(e){return Object.hasOwnProperty.call(c,e)},clearCache(e){e!==void 0?delete c[e]:c=Object.create(null)}}}export{t as u};
