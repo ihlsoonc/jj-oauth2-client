@@ -2,7 +2,7 @@
 package com.jinjin.kpcspiserver.common.jwt.service;
 import java.util.HashMap;
 import java.util.Map;
-
+import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,12 +25,11 @@ public class DeleteJwtAccess {
     private final AccessRepository accessRepository;
 
     public ResponseEntity<Map<String, Object>> deleteJwtAccess(@RequestBody Map<String, Object> requestBody, HttpServletRequest request) {
-        String userid = (String) requestBody.get("userid");
-        AccessEntity tokenInfo  = accessRepository.findByuserid(userid);
-        accessRepository.deleteByuserid(userid);        //조회후 삭제
+        String userUuid = (String) requestBody.get("userUUID");
+        AccessEntity tokenInfo  = accessRepository.findByUserUuid(userUuid);
+        accessRepository.deleteByUserId(userUuid);        //조회후 삭제
         Map<String, Object> response = new HashMap<>();
         if (tokenInfo != null) {
-            response.put("userid", tokenInfo.getUserid());
             response.put("message", "성공적으로 삭제되었습니다.");
             return ResponseEntity.ok(response);
         } else {

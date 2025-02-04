@@ -2,6 +2,7 @@
 package com.jinjin.kpcspiserver.common.jwt.service;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,14 +26,14 @@ public class GetJwtAccess {
     private final JWTUtil jwtUtil;
     
     public ResponseEntity<Map<String, Object>> getJwtAccess(@RequestBody Map<String, Object> requestBody, HttpServletRequest request) {
-        String userid = (String) requestBody.get("userid");
-        AccessEntity tokenInfo  = accessRepository.findByuserid(userid);
-        accessRepository.deleteByuserid(userid);        //조회 삭제
+        String userUUID = (String) requestBody.get("userUUID");
+        AccessEntity tokenInfo  = accessRepository.findByUserUuid(userUUID);
+        accessRepository.deleteByUserId(userUUID);        //조회 삭제
         Map<String, Object> response = new HashMap<>();
         if (tokenInfo != null) {
             String authToken = tokenInfo.getAccess();
             String roleFromToken =jwtUtil.getRole(authToken);
-            response.put("userid", tokenInfo.getUserid());
+            response.put("userid", tokenInfo.getUserId());
             response.put("username", tokenInfo.getUsername());
             response.put("accessToken", authToken);
             response.put("refreshToken", tokenInfo.getRefresh());
