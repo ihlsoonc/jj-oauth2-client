@@ -43,165 +43,165 @@
        . 사용자 로그인 시 JWT 기반 인증 제공
        . Access Token과 Refresh Token을 통해 상태 유지 */
 
-package com.jinjin.kpcspiserver.common.filter;
+       package com.jinjin.kpcspiserver.common.filter;
 
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import lombok.AllArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-
-import org.springframework.http.HttpStatus;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.jinjin.kpcspiserver.common.error.dto.ErrorResponse;
-import com.jinjin.kpcspiserver.common.jwt.JwtProperties;
-import com.jinjin.kpcspiserver.common.jwt.repository.RefreshRepository;
-import com.jinjin.kpcspiserver.common.jwt.service.JWTUtil;
-import com.jinjin.kpcspiserver.common.user.dto.CustomUserDetails;
-
-import java.io.IOException;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Enumeration;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
-
-@AllArgsConstructor
-@Slf4j
-public class LoginFilter extends UsernamePasswordAuthenticationFilter {
-
-    private final AuthenticationManager authManager;
-    private final RefreshRepository refreshRepository;
-    private final JWTUtil jwtUtil;
-    private final JwtProperties jwtProperties;
-
-    // 인증 시도 메서드
-    @Override
-    public Authentication attemptAuthentication(HttpServletRequest request, HttpServletResponse response) throws AuthenticationException {
-        // 요청 URI와 메서드 로깅
-        String requestUri = request.getRequestURI();
-        String method = request.getMethod();
-        log.info("\n------ Authentication for request URI: {}, Method: {}", requestUri, method);
-        
-        // 요청 헤더 로깅
-        Enumeration<String> headerNames = request.getHeaderNames();
-        log.info("Request Headers:");
-        while (headerNames.hasMoreElements()) {
-            String headerName = headerNames.nextElement();
-            log.info("{}: {}", headerName, request.getHeader(headerName));
-        }
-
-        // 요청 파라미터 로깅
-        log.info("Request Parameters:");
-        request.getParameterMap().forEach((key, value) -> {
-            log.info("{}: {}", key, Arrays.toString(value));
-        });
-
-        // 사용자 이름과 비밀번호 추출
-        String username = obtainUsername(request);
-        String password = obtainPassword(request);
-
-        // 민감 정보 로깅 (비밀번호는 평문으로 로깅하지 않도록 주의)
-        log.info("Username: {}", username);
-        log.info("Password: {}", password != null ? "********" : "null");
-        // 인증 토큰 생성
-        UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(username, password, null);
-
-        // 인증 관리자에 의해 인증 시도
-        return authManager.authenticate(authToken);
-    }
-
-    // 인증 성공 처리 
-    protected void successfulAuthentication(HttpServletRequest request, HttpServletResponse response, FilterChain chain, Authentication authentication) throws IOException, ServletException {
-
-        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
-        String username = authentication.getName();
-        String userid = customUserDetails.getId(); //사용자 id(uuid)
-        Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
-        Iterator<? extends GrantedAuthority> iterator = authorities.iterator();
-        GrantedAuthority auth = iterator.next();
-        String role = auth.getAuthority();
-
-        // 토큰 생성
-        String accessToken = jwtUtil.createJwt("Authorization", username, role, jwtProperties.getAccessTokenExpiration());
-        String refreshToken = jwtUtil.createJwt("Refresh", username, role, jwtProperties.getRefreshTokenExpiration());
-
-        // 기존 Refresh 토큰 삭제 후 new refresh 저장
-        String currentRefresh = jwtUtil.getRefreshTokenFromCookies(request, "Refresh");
-        if (currentRefresh != null) {
-            refreshRepository.deleteByrefresh(currentRefresh);
-        } else {
-            log.warn("\n------   LoginFiler No Refresh Token found in cookies.");
-        }
-        jwtUtil.addRefreshEntity(username, refreshToken, jwtProperties.getRefreshTokenExpiration());
-
-        // 응답 설정
-        response.addHeader("Authorization", "Bearer " + accessToken);
-        response.addCookie(jwtUtil.createCookie("Refresh", refreshToken, jwtProperties.getCookieMaxAge()));
-        response.setStatus(HttpStatus.OK.value());
-        response.setContentType("application/json; charset=UTF-8");
-        response.setCharacterEncoding("UTF-8");
-
-        // 응답 데이터를 Map으로 구성
-        Map<String, Object> responseMap = new HashMap<>();
-
-        responseMap.put("userid", userid); // 사용자 이름
-        responseMap.put("username", username); // 사용자 이름
-        responseMap.put("role", role);        // 권한
-        responseMap.put("telno", customUserDetails.getTelno()); // 전화번호
-        // responseMap.put("refreshToken", refreshToken); // refreshToken
-
-        // ObjectMapper로 Map을 JSON 문자열로 변환 후 응답에 작성
-        ObjectMapper objectMapper = new ObjectMapper();
-        String jsonResponse = objectMapper.writeValueAsString(responseMap);
-        log.info("\n------   LoginFilter success: new acces and refresh are issued for username: {}", username);
-
-        response.getWriter().write(jsonResponse);
-        response.getWriter().flush();
-    }
-
-    // 인증 실패 시 호출되는 메서드 구현
-    protected void unsuccessfulAuthentication(HttpServletRequest request, HttpServletResponse response, AuthenticationException failed) throws IOException {
-    log.error("\n------   Authentication failed in login filter : {}", failed.getMessage());
-    String username = obtainUsername(request);
-    String errorCode;
-    String errorMessage;
-    if (failed instanceof UsernameNotFoundException) {
-        // ID가 존재하지 않는 경우
-        errorCode = "USER_NOT_FOUND";
-        errorMessage = String.format("존재하지 않는 사용자입니다. ID를 확인하세요. ID: %s", username);
-    } else if (failed instanceof BadCredentialsException) {
-        // 암호가 틀린 경우
-        errorCode = "INVALID_PASSWORD";
-        errorMessage = "비밀번호가 일치하지 않습니다. 다시 시도해 주세요";
-    } else {
-        // 기타 인증 실패
-        errorCode = "AUTH_FAILED";
-        errorMessage = "인증에 실패하였습니다. 관리자에게 문의하세요.";
-    }
-
-    writeErrorResponse(response, HttpStatus.BAD_REQUEST.value(), errorCode, errorMessage);
-    response.getWriter().flush();
-}
-
-private void writeErrorResponse(HttpServletResponse response, int status, String errorCode, String message) throws IOException {
-    log.error("\n\n------ {} : {}",errorCode, message);
-    response.setContentType("application/json; charset=UTF-8"); // UTF-8 설정
-    response.setStatus(status);
-    ErrorResponse errorResponse = new ErrorResponse(status, errorCode, message);
-    response.getWriter().write(errorResponse.toJson());
-}
-
-}
+       import jakarta.servlet.FilterChain;
+       import jakarta.servlet.ServletException;
+       import jakarta.servlet.http.HttpServletRequest;
+       import jakarta.servlet.http.HttpServletResponse;
+       import lombok.AllArgsConstructor;
+       import lombok.extern.slf4j.Slf4j;
        
+       import org.springframework.http.HttpStatus;
+       import org.springframework.security.authentication.AuthenticationManager;
+       import org.springframework.security.authentication.BadCredentialsException;
+       import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+       import org.springframework.security.core.Authentication;
+       import org.springframework.security.core.AuthenticationException;
+       import org.springframework.security.core.GrantedAuthority;
+       import org.springframework.security.core.userdetails.UsernameNotFoundException;
+       import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+       
+       import com.fasterxml.jackson.databind.ObjectMapper;
+       import com.jinjin.kpcspiserver.common.error.dto.ErrorResponse;
+       import com.jinjin.kpcspiserver.common.jwt.JwtProperties;
+       import com.jinjin.kpcspiserver.common.jwt.repository.RefreshRepository;
+       import com.jinjin.kpcspiserver.common.jwt.service.JWTUtil;
+       import com.jinjin.kpcspiserver.common.user.dto.CustomUserDetails;
+       
+       import java.io.IOException;
+       import java.util.Arrays;
+       import java.util.Collection;
+       import java.util.Enumeration;
+       import java.util.HashMap;
+       import java.util.Iterator;
+       import java.util.Map;
+       
+       @AllArgsConstructor
+       @Slf4j
+       public class LoginFilter extends UsernamePasswordAuthenticationFilter {
+       
+           private final AuthenticationManager authManager;
+           private final RefreshRepository refreshRepository;
+           private final JWTUtil jwtUtil;
+           private final JwtProperties jwtProperties;
+       
+           // 인증 시도 메서드
+           @Override
+           public Authentication attemptAuthentication(HttpServletRequest request, HttpServletResponse response) throws AuthenticationException {
+               // 요청 URI와 메서드 로깅
+               String requestUri = request.getRequestURI();
+               String method = request.getMethod();
+               log.info("\n------ Authentication for request URI: {}, Method: {}", requestUri, method);
+               
+               // 요청 헤더 로깅
+               Enumeration<String> headerNames = request.getHeaderNames();
+               log.info("Request Headers:");
+               while (headerNames.hasMoreElements()) {
+                   String headerName = headerNames.nextElement();
+                   log.info("{}: {}", headerName, request.getHeader(headerName));
+               }
+       
+               // 요청 파라미터 로깅
+               log.info("Request Parameters:");
+               request.getParameterMap().forEach((key, value) -> {
+                   log.info("{}: {}", key, Arrays.toString(value));
+               });
+       
+               // 사용자 이름과 비밀번호 추출
+               String username = obtainUsername(request);
+               String password = obtainPassword(request);
+       
+               // 민감 정보 로깅 (비밀번호는 평문으로 로깅하지 않도록 주의)
+               log.info("Username: {}", username);
+               log.info("Password: {}", password != null ? "********" : "null");
+               // 인증 토큰 생성
+               UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(username, password, null);
+       
+               // 인증 관리자에 의해 인증 시도
+               return authManager.authenticate(authToken);
+           }
+       
+           // 인증 성공 처리 
+           protected void successfulAuthentication(HttpServletRequest request, HttpServletResponse response, FilterChain chain, Authentication authentication) throws IOException, ServletException {
+       
+               CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
+               String username = authentication.getName();
+               String userid = customUserDetails.getUserid(); 
+               Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
+               Iterator<? extends GrantedAuthority> iterator = authorities.iterator();
+               GrantedAuthority auth = iterator.next();
+               String role = auth.getAuthority();
+       
+               // 토큰 생성
+               String accessToken = jwtUtil.createJwt("Authorization", username, role, jwtProperties.getAccessTokenExpiration());
+               String refreshToken = jwtUtil.createJwt("Refresh", username, role, jwtProperties.getRefreshTokenExpiration());
+       
+               // 기존 Refresh 토큰 삭제 후 new refresh 저장
+               String currentRefresh = jwtUtil.getRefreshTokenFromCookies(request, "Refresh");
+               if (currentRefresh != null) {
+                   refreshRepository.deleteByrefresh(currentRefresh);
+               } else {
+                   log.warn("\n------   LoginFilter error : No Refresh Token found in cookies.");
+               }
+               jwtUtil.addRefreshEntity(username, refreshToken, jwtProperties.getRefreshTokenExpiration());
+       
+               // 응답 설정
+               response.addHeader("Authorization", "Bearer " + accessToken);
+               response.addCookie(jwtUtil.createCookie("Refresh", refreshToken, jwtProperties.getCookieMaxAge()));
+               response.setStatus(HttpStatus.OK.value());
+               response.setContentType("application/json; charset=UTF-8");
+               response.setCharacterEncoding("UTF-8");
+       
+               // 응답 데이터를 Map으로 구성
+               Map<String, Object> responseMap = new HashMap<>();
+       
+               responseMap.put("userid", userid); // 사용자 이름
+               responseMap.put("username", username); // 사용자 이름
+               responseMap.put("role", role);        // 권한
+               responseMap.put("telno", customUserDetails.getTelno()); // 전화번호
+               // responseMap.put("refreshToken", refreshToken); // refreshToken
+       
+               // ObjectMapper로 Map을 JSON 문자열로 변환 후 응답에 작성
+               ObjectMapper objectMapper = new ObjectMapper();
+               String jsonResponse = objectMapper.writeValueAsString(responseMap);
+               log.info("\n------   LoginFilter success: new acces and refresh are issued for username: {}", username);
+       
+               response.getWriter().write(jsonResponse);
+               response.getWriter().flush();
+           }
+       
+           // 인증 실패 시 호출되는 메서드 구현
+           protected void unsuccessfulAuthentication(HttpServletRequest request, HttpServletResponse response, AuthenticationException failed) throws IOException {
+           log.error("\n------   Authentication failed in login filter : {}", failed.getMessage());
+           String username = obtainUsername(request);
+           String errorCode;
+           String errorMessage;
+           if (failed instanceof UsernameNotFoundException) {
+               // ID가 존재하지 않는 경우
+               errorCode = "USER_NOT_FOUND";
+               errorMessage = String.format("존재하지 않는 사용자입니다. ID를 확인하세요. ID: %s", username);
+           } else if (failed instanceof BadCredentialsException) {
+               // 암호가 틀린 경우
+               errorCode = "INVALID_PASSWORD";
+               errorMessage = "비밀번호가 일치하지 않습니다. 다시 시도해 주세요";
+           } else {
+               // 기타 인증 실패
+               errorCode = "AUTH_FAILED";
+               errorMessage = "인증에 실패하였습니다. 관리자에게 문의하세요.";
+           }
+       
+           writeErrorResponse(response, HttpStatus.BAD_REQUEST.value(), errorCode, errorMessage);
+           response.getWriter().flush();
+       }
+       
+       private void writeErrorResponse(HttpServletResponse response, int status, String errorCode, String message) throws IOException {
+           log.error("\n\n------ {} : {}",errorCode, message);
+           response.setContentType("application/json; charset=UTF-8"); // UTF-8 설정
+           response.setStatus(status);
+           ErrorResponse errorResponse = new ErrorResponse(status, errorCode, message);
+           response.getWriter().write(errorResponse.toJson());
+       }
+       
+       }
+              

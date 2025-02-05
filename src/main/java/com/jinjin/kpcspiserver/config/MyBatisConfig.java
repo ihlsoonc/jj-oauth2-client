@@ -38,6 +38,7 @@ import javax.sql.DataSource;
 
 @Configuration
 @MapperScan({
+  "com.jinjin.kpcspiserver.common.jwt.mapper", 
   "com.jinjin.kpcspiserver.kpcdom.mapper", 
   "com.jinjin.kpcspiserver.kpcnrm.mapper", 
   "com.jinjin.kpcspiserver.kpcpdm.mapper",

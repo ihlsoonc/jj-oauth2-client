@@ -1,5 +1,6 @@
 package com.jinjin.kpcspiserver.common.util.service;
 
+import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.text.ParseException;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.jinjin.kpcspiserver.common.error.service.ExceptionService.BadRequestException;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -95,7 +97,7 @@ public class UtilService {
     }
 
     // Map<String, Object> 데이터를 URL-encoded 쿼리 문자열로 변환
-    public String convertToUrlEncodedString(Map<String, Object> data) {
+    public String convertToUrlEncodedString(Map<String, Object> data) throws UnsupportedEncodingException {
         StringBuilder result = new StringBuilder();
         
         for (Map.Entry<String, Object> entry : data.entrySet()) {
@@ -106,15 +108,15 @@ public class UtilService {
                 String key = URLEncoder.encode(entry.getKey(), "UTF-8");
                 String value = URLEncoder.encode(entry.getValue().toString(), "UTF-8");
                 result.append(key).append("=").append(value);
-            } catch (java.io.UnsupportedEncodingException e) {
-                log.error("URL 인코딩 중 오류 발생: {}", e.getMessage());
+            } catch (UnsupportedEncodingException e) {
+                throw e; 
             }
         }
         return result.toString();
     }
 
     // URL 인코딩된 쿼리 문자열을 Map으로 변환
-    public Map<String, String> parseQueryString(String queryString) throws java.io.UnsupportedEncodingException {
+    public Map<String, String> parseQueryString(String queryString) throws UnsupportedEncodingException {
         Map<String, String> resultMap = new HashMap<>();
         String[] pairs = queryString.split("&");
 
@@ -203,7 +205,7 @@ public class UtilService {
     // 메인 메서드
     public  Map<String, Object> validateAndFormatDateTime(Map<String, Object> params, String... keys) throws ParseException {
         if (params == null) {
-            throw new IllegalArgumentException("params cannot be null");
+            throw new BadRequestException("params cannot be null");
         }
         for (String key : keys) {
             Object value = params.get(key);

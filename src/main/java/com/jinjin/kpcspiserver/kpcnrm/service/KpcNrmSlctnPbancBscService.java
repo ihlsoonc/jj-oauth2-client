@@ -54,26 +54,20 @@ public class KpcNrmSlctnPbancBscService {
         // 빈 문자열을 null로 변환
         requstBody.replaceAll((key, value) -> (value instanceof String && ((String) value).trim().isEmpty()) ? null : value);
     
-        log.info("Processed params for insert: {}", requstBody); // 변환된 params 로그 출력
-    
         try {
             int affectedRows = pbancBscMapper.insertNrmSlctnPbancBsc(requstBody);
             if (affectedRows > 0) {
                 Map<String, Object> response = new HashMap<>();
                 response.put("message", "데이터가 성공적으로 등록되었습니다.");
-                log.info("Insert successful: {}", response); // 성공 로그 출력
                 return response;
             } else {
                 throw new ZeroAffectedRowException("등록된 데이터가 없습니다.");
             }
         } catch (ZeroAffectedRowException e) {
-            log.warn("ZeroAffectedRowException: {}", e.getMessage());
             throw e;
         } catch (DuplicateKeyException e) {
-            log.warn("DuplicateKeyException: {}", e.getMessage());
             throw new CustomDuplicateKeyException("중복된 데이터입니다. 입력 값을 확인하세요.");
         } catch (Exception e) {
-            log.error("DataAccessException during insert: {}", e.getMessage(), e);
             throw new DataAccessException("데이터 삽입 중 오류가 발생하였습니다.", e);
         }
     }

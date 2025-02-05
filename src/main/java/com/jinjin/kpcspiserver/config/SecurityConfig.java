@@ -65,24 +65,23 @@ import com.jinjin.kpcspiserver.common.filter.CustomLogoutFilter;
 import com.jinjin.kpcspiserver.common.filter.JWTFilter;
 import com.jinjin.kpcspiserver.common.filter.RequestLoggingFilter;
 import com.jinjin.kpcspiserver.common.jwt.JwtProperties;
-import com.jinjin.kpcspiserver.common.jwt.repository.AccessRepository;
 import com.jinjin.kpcspiserver.common.jwt.repository.RefreshRepository;
 import com.jinjin.kpcspiserver.common.jwt.service.JWTUtil;
+
+import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
+@Slf4j
+@AllArgsConstructor
 @Configuration
 @EnableWebSecurity
 // @AllArgsConstructor
 public class SecurityConfig {
-
-    Logger logger = LoggerFactory.getLogger(SecurityConfig.class);
 
     // AuthenticationConfiguration: Spring Security에서 인증 관리와 관련된 설정을 제공
     private final AuthenticationConfiguration authConfiguration; 
@@ -96,32 +95,11 @@ public class SecurityConfig {
     // RefreshRepository: Refresh 토큰의 데이터베이스 저장소
     private final RefreshRepository refreshRepository;
 
-    // AccessRepository: Access 토큰의 데이터베이스 저장소
-    private final AccessRepository accessRepository;
-
     // Environment: 애플리케이션의 환경 정보 객체, 설정 파일(application.properties 등)의 값을 읽어올 수 있음
     private final Environment environment;
 
     // client web이 서버와 다른 port엣 실행되는 경우 port설정
     private final ClientProperties clientProperties;
-
-    public SecurityConfig(
-            AuthenticationConfiguration authConfiguration,
-            JwtProperties jwtProperties,
-            JWTUtil jwtUtil,
-            RefreshRepository refreshRepository,
-            AccessRepository accessRepository,
-            Environment environment,
-            ClientProperties clientProperties
-    ) {
-        this.authConfiguration = authConfiguration;
-        this.jwtProperties = jwtProperties;
-        this.jwtUtil = jwtUtil;
-        this.refreshRepository = refreshRepository;
-        this.accessRepository = accessRepository;
-        this.environment = environment;
-        this.clientProperties =clientProperties;
-    }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, MvcRequestMatcher.Builder mvc) throws Exception {
