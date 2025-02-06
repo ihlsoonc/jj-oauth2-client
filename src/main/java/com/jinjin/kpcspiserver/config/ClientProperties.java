@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-// yml client.web-ports를 읽어오는 클래스(개발 중에 cors origin설정을 위해)
+// yml client.web-ports를 읽어오는 클래스(개발 중에 cors allowed origin설정을 위해)
 @Component
 @ConfigurationProperties(prefix = "client") // client를 prefix로 사용
 public class ClientProperties {

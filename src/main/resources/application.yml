@@ -13,6 +13,21 @@ client:
 # sql과 파라메터를 로깅하려면 yes 아니면 no
 sqlLogging: "yes"
 
+# SecurityCongig.java에서 permitAll,및 jwt filter exclude할 path정의
+security:
+  permit-all-paths:
+    - /api/jwt/get-access
+    - /reissue-access-token
+    - /kpcmain
+    - /index.html
+    - /WEB-INF/**
+    - /WEB-INF/views/**
+    - /assets/**
+    - /css/**
+    - /icons/**
+    - /images/**
+    - /favicon.ico
+    - /error/**
 
 # JWT 관련 설정
 jwt:

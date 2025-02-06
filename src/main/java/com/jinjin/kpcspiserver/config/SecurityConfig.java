@@ -45,6 +45,7 @@
  package com.jinjin.kpcspiserver.config;
 
 import org.springframework.core.env.Environment;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -101,6 +102,9 @@ public class SecurityConfig {
     // client web이 서버와 다른 port엣 실행되는 경우 port설정
     private final ClientProperties clientProperties;
 
+    // permitAll path의 정의
+    private final SecurityProperties securityProperties;
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, MvcRequestMatcher.Builder mvc) throws Exception {
         String serverPortStr = environment.getProperty("server.port", "8080"); // 'server.port' 값을 가져오고 기본값은 8080으로 설정
@@ -136,20 +140,16 @@ public class SecurityConfig {
             // logger.info("\n------------------  CORS Configuration allowed Origins: {}\n", configuration.getAllowedOrigins());
             return configuration; // 완성된 CORS 설정 반환
         }));
-  
-        // 권한 및 인증 설정 .permitlAll()도 filter chain을 거치므로 jwtfilter의 shouldnotFiler에 기술해야 한다.
-        http.authorizeHttpRequests(authorize -> authorize
-                .requestMatchers(mvc.pattern("/api/jwt/get-access")).permitAll()
-                .requestMatchers(mvc.pattern("/reissue-access-token")).permitAll()
 
-                /* 
-                * client(vue) 프로그램 build 후 수행되는 path, .
-                */
-                .requestMatchers("/kpcmain","/index.html").permitAll() 
-                .requestMatchers("/WEB-INF/**","/WEB-INF/views/**","/assets/**","/css/**", "/icons/**","/images/**","/favicon.ico").permitAll() 
-                .requestMatchers("/error/**").permitAll() // 에러 경로 허용
-                .anyRequest().authenticated()
-        );
+        http.authorizeHttpRequests(authorize -> {
+            // application.yml에서 읽어온 경로를 permitAll 처리
+            securityProperties.getPermitAllPaths().forEach(path ->
+                authorize.requestMatchers(path).permitAll()
+            );
+
+            // 그 외 모든 요청은 인증 필요
+            authorize.anyRequest().authenticated();
+        });
 
         // 세션 관리 설정
         http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
@@ -163,7 +163,7 @@ public class SecurityConfig {
 
         // 필터 추가 
         // JWT 인증 필터 (로그인 이후의 요청을 처리하기 위한 필터)
-        http.addFilterBefore(new JWTFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
+        http.addFilterBefore(new JWTFilter(jwtUtil, securityProperties), UsernamePasswordAuthenticationFilter.class);
         http.addFilterBefore(new CustomLogoutFilter(jwtUtil, refreshRepository), LogoutFilter.class);
         http.addFilterBefore(new RequestLoggingFilter(), UsernamePasswordAuthenticationFilter.class);
         return http.build();
