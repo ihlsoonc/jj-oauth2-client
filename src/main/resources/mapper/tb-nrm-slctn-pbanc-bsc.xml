@@ -40,15 +40,14 @@
     <!-- Key로 단일건 조회 -->
     <select id="selectNrmSlctnPbancBsc" parameterType="hashmap" resultType="hashmap">
         SELECT 
-                *
-        FROM 
-            tb_nrm_slctn_pbanc_bsc b
-        WHERE 
-            b.CLS_CD = #{CLS_CD}
-            AND b.SLCTN_YR = #{SLCTN_YR}
-            AND b.SLCTN_PBANC_SN = #{SLCTN_PBANC_SN}
-            AND (b.DATA_DEL_YN != 'Y' OR b.DATA_DEL_YN IS NULL)
+            *
+        FROM tb_nrm_slctn_pbanc_bsc AS b
+        WHERE b.CLS_CD = #{CLS_CD}
+        AND b.SLCTN_YR = #{SLCTN_YR}
+        AND b.SLCTN_PBANC_SN = #{SLCTN_PBANC_SN}
+        <!-- AND (b.DATA_DEL_YN != 'Y' OR b.DATA_DEL_YN IS NULL) -->
     </select>
+
 
     <!-- 논리 삭제 -->
     <update id="deleteNrmSlctnPbancBsc" parameterType="hashmap">

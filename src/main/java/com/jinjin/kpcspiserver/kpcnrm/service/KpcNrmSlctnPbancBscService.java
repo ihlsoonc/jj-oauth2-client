@@ -34,21 +34,28 @@ public class KpcNrmSlctnPbancBscService {
             throw new DataAccessException("데이터 조회 중 오류가 발생하였습니다.", e);
         }
     }
-    // 단일 데이터 조회
+
+    // 키로 단건 조회
     public Map<String, Object> selectNrmSlctnPbancBsc(Map<String, Object> params) {
+
         try {
             Map<String, Object> result = pbancBscMapper.selectNrmSlctnPbancBsc(params);
+
             if (result == null || result.isEmpty()) {
                 throw new NotFoundException("해당 데이터를 찾을 수 없습니다.");
             }
+
             return result;
+
         } catch (NotFoundException e) {
             throw e;
+
         } catch (Exception e) {
             throw new DataAccessException("데이터 조회 중 오류가 발생하였습니다.", e);
+
         }
     }
-
+    
     // 데이터 삽입
     public Map<String, Object> insertNrmSlctnPbancBsc(Map<String, Object> requstBody) {
         // 빈 문자열을 null로 변환
