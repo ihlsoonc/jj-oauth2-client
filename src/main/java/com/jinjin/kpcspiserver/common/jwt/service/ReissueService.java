@@ -44,7 +44,7 @@ public class ReissueService {
     private final JWTUtil jwtUtil;
     private final RefreshRepository refreshRepository;  //refresh token 재발급 용
     private final JwtProperties jwtProperties;
-
+    
     public ResponseEntity<?> reissueAccessToken(Map<String, Object> requestBody, HttpServletRequest request, HttpServletResponse response) {
 
         // 쿠키에서 refresh 가져오기
@@ -53,7 +53,7 @@ public class ReissueService {
         // Refresh 토큰 검증
         Map<String, Object> validationResult = jwtUtil.validateRefresh(refreshToken);
         if (Boolean.FALSE.equals(validationResult.get("valid"))) {
-            ErrorResponse errorResponse = new ErrorResponse(
+            ErrorResponse errorResponse = new ErrorResponse(false,
                 HttpStatus.UNAUTHORIZED.value(),
                 (String) validationResult.get("errorCode"),
                 (String) validationResult.get("message")

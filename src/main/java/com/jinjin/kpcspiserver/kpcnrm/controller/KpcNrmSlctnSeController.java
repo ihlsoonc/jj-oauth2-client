@@ -21,8 +21,8 @@ public class KpcNrmSlctnSeController {
      * @return 체육인구분 정보 리스트
      */
     @GetMapping("/select-all")
-    public ResponseEntity<List<Map<String, Object>>> getAllNrmAthlSe() {
-        List<Map<String, Object>> result = kpcNrmSlctnSeService.selectAllNrmAthlSe();
+    public ResponseEntity<Map<String, Object>> getAllNrmAthlSe() {
+        Map<String, Object> result = kpcNrmSlctnSeService.selectAllNrmAthlSe();
         return ResponseEntity.ok(result);
     }
 }

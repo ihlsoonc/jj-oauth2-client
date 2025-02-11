@@ -162,9 +162,10 @@ public class GlobalExceptionHandler {
     // 이 메서드는 예외 메시지와 HTTP 상태 코드를 받아 응답 객체를 생성 
     private ResponseEntity<ErrorResponse> buildErrorResponse(String message, HttpStatus status) {
         // ErrorResponse 객체 생성
-        ErrorResponse errorResponse = new ErrorResponse(
-            status.value(),                // HTTP 상태 코드
-            status.getReasonPhrase(),      // HTTP 상태 설명 (예: BAD_REQUEST)
+                ErrorResponse errorResponse = new ErrorResponse(
+                    false,
+                    status.value(),                // HTTP 상태 코드
+                    status.getReasonPhrase(),      // HTTP 상태 설명 (예: BAD_REQUEST)
             message != null ? message : "에러가 발생했습니다." // 에러 메시지
         );
         // ResponseEntity 반환

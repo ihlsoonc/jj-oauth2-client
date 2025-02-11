@@ -156,7 +156,7 @@ public class JWTFilter extends OncePerRequestFilter {
         log.error("\n\n------ {} : {} -- request uri : {}",errorCode, message,requestUri);
         response.setContentType("application/json; charset=UTF-8"); // UTF-8 설정
         response.setStatus(status);
-        String errorResponse = new ErrorResponse(status, errorCode, message).toJson();
+        String errorResponse = new ErrorResponse(false, status, errorCode, message).toJson();
         response.getWriter().write(errorResponse);
     }
 }

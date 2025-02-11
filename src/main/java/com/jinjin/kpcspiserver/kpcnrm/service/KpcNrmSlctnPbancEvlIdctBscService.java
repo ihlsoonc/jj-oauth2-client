@@ -24,13 +24,20 @@ public class KpcNrmSlctnPbancEvlIdctBscService {
     }
 
     // 조건 기반으로 데이터 조회
-    public List<Map<String, Object>> selectAllNrmSlctnPbancEvlIdctBsc(Map<String, Object> params) {
+    public Map<String, Object> selectAllNrmSlctnPbancEvlIdctBsc(Map<String, Object> params) {
         try {
+            Map<String, Object> response = new HashMap<>();
+
             List<Map<String, Object>> results = evlIdctMapper.selectAllNrmSlctnPbancEvlIdctBsc(params);
             if (results == null || results.isEmpty()) {
-                throw new NoDataException("조회된 데이터가 없습니다.");
+                response.put("success", true);
+                response.put("message", "현재 평가지표 데이터가 업습니다.");
+                response.put("results", results);
             }
-            return results;
+            response.put("success", true);
+            response.put("message", "성공적으로 조회되었습니다.");
+            response.put("results", results);
+            return response;
         } catch (NoDataException e) {
             throw e;
         } catch (Exception e) {
@@ -59,6 +66,7 @@ public class KpcNrmSlctnPbancEvlIdctBscService {
             int affectedRows = evlIdctMapper.insertNrmSlctnPbancEvlIdctBsc(requestBody);
             if (affectedRows > 0) {
                 Map<String, Object> response = new HashMap<>();
+                response.put("success", true);
                 response.put("message", "데이터가 성공적으로 등록되었습니다.");
                 return response;
             } else {
@@ -87,6 +95,7 @@ public class KpcNrmSlctnPbancEvlIdctBscService {
             // 기존 데이터 삭제
             evlIdctMapper.deleteNrmSlctnPbancEvlIdctBsc(keyParams);
             Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
             response.put("message", "데이터가 성공적으로 삭제되었습니다.");
             return response;
 
@@ -126,6 +135,7 @@ public class KpcNrmSlctnPbancEvlIdctBscService {
     
             if (totalAffectedRows > 0) {
                 Map<String, Object> response = new HashMap<>();
+                response.put("success", true);
                 response.put("message", "총 " + totalAffectedRows + "개의 데이터가 성공적으로 등록되었습니다.");
                 return response;
             } else {
@@ -146,6 +156,7 @@ public class KpcNrmSlctnPbancEvlIdctBscService {
             int affectedRows = evlIdctMapper.updateNrmSlctnPbancEvlIdctBsc(requestBody);
             if (affectedRows > 0) {
                 Map<String, Object> response = new HashMap<>();
+                response.put("success", true);
                 response.put("message", "데이터가 성공적으로 수정되었습니다.");
                 return response;
             } else {
@@ -164,6 +175,7 @@ public class KpcNrmSlctnPbancEvlIdctBscService {
             int affectedRows = evlIdctMapper.deleteNrmSlctnPbancEvlIdctBsc(requestBody);
             if (affectedRows > 0) {
                 Map<String, Object> response = new HashMap<>();
+                response.put("success", true);
                 response.put("message", "데이터가 성공적으로 삭제되었습니다.");
                 return response;
             } else {

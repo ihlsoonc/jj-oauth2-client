@@ -23,6 +23,8 @@
 
 package com.jinjin.kpcspiserver.config;
 
+import com.jinjin.kpcspiserver.common.interceptor.MyBatisLoggingInterceptor;
+
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionFactoryBean;
 import org.mybatis.spring.annotation.MapperScan;
@@ -32,7 +34,10 @@ import org.springframework.context.annotation.Configuration;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 
-import com.jinjin.kpcspiserver.common.interceptor.MyBatisLoggingInterceptor;
+
+import org.springframework.core.io.Resource;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 import javax.sql.DataSource;
 
@@ -54,9 +59,10 @@ public class MyBatisConfig {
             
       SqlSessionFactoryBean sessionFactoryBean = new SqlSessionFactoryBean();
       sessionFactoryBean.setDataSource(dataSource);
-      sessionFactoryBean.setMapperLocations(
-          new PathMatchingResourcePatternResolver().getResources("classpath:mapper/*.xml"));
-      
+     PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
+     Resource[] resources = resolver.getResources("classpath:mapper/**/*.xml");
+      //  sessionFactoryBean.setMapperLocations(joinResourceArray(resources1, resources2, ....)); //경로가 여러개일때 사용 
+     sessionFactoryBean.setMapperLocations(resources);
       if ("yes".equalsIgnoreCase(sqlLogging) || "y".equalsIgnoreCase(sqlLogging)) {
           sessionFactoryBean.setPlugins(new MyBatisLoggingInterceptor()); // sql logging용
       }
@@ -68,15 +74,23 @@ public class MyBatisConfig {
     public SqlSessionTemplate sqlSessionTemplate(SqlSessionFactory sqlSessionFactory) {
         return new SqlSessionTemplate(sqlSessionFactory);
     }
+        // mapper 리소스를 합치기 위한 메소드
+        static Resource[] joinResourceArray(Resource[]... arrays) {
+          int length = 0;
+          for (Resource[] array : arrays) {
+              length += array.length;
+          }
+  
+          final Resource[] result = new Resource[length];
+  
+          int offset = 0;
+          for (Resource[] array : arrays) {
+              System.arraycopy(array, 0, result, offset, array.length);
+              offset += array.length;
+          }
+  
+          return result;
+      }
 }
 
-  //     // Mapper XML 파일 경로 설정, 현재 여기도 지정하고 application.properties에도 지정했지만 mapper/ 바로 밑에 있어야 찾음.
-  //     sessionFactoryBean.setMapperLocations(
-  //         new PathMatchingResourcePatternResolver().getResources(
-  //             "classpath:mapper/kpcmain/*.xml," +
-  //             "classpath:mapper/kpcnrm/*.xml," +
-  //             "classpath:mapper/kpcpdm/*.xml," +
-  //             "classpath:mapper/kpcdom/*.xml," +
-  //             "classpath:mapper/common/*.xml"
-  //         )
-  //     );
+ 

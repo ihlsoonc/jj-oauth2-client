@@ -24,8 +24,8 @@ public class KpcnrmVenueController {
 
     // 모든 경기장 조회
     @GetMapping("/getall")
-    public ResponseEntity<List<Map<String, Object>>>getAllVenues(@RequestParam Map<String, Object> params) {
-        List<Map<String, Object>> result = venueService.getAllVenues(params); 
+    public ResponseEntity<Map<String, Object>>getAllVenues(@RequestParam Map<String, Object> params) {
+        Map<String, Object>result = venueService.getAllVenues(params); 
         return ResponseEntity.ok(result); 
     }
 

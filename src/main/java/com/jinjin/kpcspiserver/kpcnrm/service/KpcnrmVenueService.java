@@ -62,13 +62,17 @@ public class KpcnrmVenueService {
     }
 
     // 모든 경기장 조회
-    public List<Map<String, Object>> getAllVenues(Map<String, Object> params) {
+    public Map<String, Object> getAllVenues(Map<String, Object> params) {
         try {
             List<Map<String, Object>> results = venueMapper.getAllVenues();
             if (results == null || results.isEmpty()) {
                 throw new NoDataException(null);
             }
-            return results;
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "성공적으로 조회되었습니다.");
+            response.put("results", results);
+            return response;
         } catch (NoDataException e) {
             throw e;
         } catch (Exception e) {
@@ -83,6 +87,7 @@ public class KpcnrmVenueService {
             int affectedRows =  venueMapper.addVenue(requestBody);
             if (affectedRows > 0) {
                 Map<String, Object> response = new HashMap<>();
+                response.put("success", true);
                 response.put("message", "성공적으로 등록되었습니다.");
                 return response;
             } else {
@@ -104,6 +109,7 @@ public class KpcnrmVenueService {
             int affectedRows =  venueMapper.updateVenue(requestBody);
             if (affectedRows > 0) {
                 Map<String, Object> response = new HashMap<>();
+                response.put("success", true);
                 response.put("message", "정보가 성공적으로 수정되었습니다.");
                 return response;
             } else {
@@ -122,6 +128,7 @@ public class KpcnrmVenueService {
             int affectedRows =  venueMapper.deleteVenue(requestBody);
             if (affectedRows > 0) {
                 Map<String, Object> response = new HashMap<>();
+                response.put("success", true);
                 response.put("message", "성공적으로 삭제되었습니다.");
                 return response;
             } else {

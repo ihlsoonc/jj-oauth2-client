@@ -199,7 +199,7 @@
            log.error("\n\n------ {} : {}",errorCode, message);
            response.setContentType("application/json; charset=UTF-8"); // UTF-8 설정
            response.setStatus(status);
-           ErrorResponse errorResponse = new ErrorResponse(status, errorCode, message);
+           ErrorResponse errorResponse = new ErrorResponse(false, status, errorCode, message);
            response.getWriter().write(errorResponse.toJson());
        }
        

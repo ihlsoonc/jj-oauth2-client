@@ -33,13 +33,52 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-security'
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 	implementation 'org.springframework.boot:spring-boot-starter-web-services'
+	    // AeroGear OTP (2단계 인증)
+    // implementation 'org.jboss.aerogear:aerogear-otp-java:1.0.0'
+
+    // // AeroGear Push (푸시 알림)
+    // implementation 'org.jboss.aerogear:aerogear-push:2.3.0'
+
+    // // AeroGear Security (OAuth2 인증)
+    // implementation 'org.jboss.aerogear:aerogear-security:2.1.1'
+
+
+
+    // MapStruct 라이브러리
+    implementation 'org.mapstruct:mapstruct:1.5.5.Final'
+
+    // MapStruct Annotation Processor (코드 자동 생성)
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.5.5.Final'
+
+    // Lombok과 함께 사용할 경우
+    compileOnly 'org.projectlombok:lombok:1.18.28'
+    annotationProcessor 'org.projectlombok:lombok:1.18.28'
+
+    // Lombok + MapStruct 호환성 해결
+    annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
+
+
+
+
+	//      Apache POI 기본 라이브러리
+    implementation 'org.apache.poi:poi-ooxml:5.2.3'
+
+    // XML 처리 (필수)
+    implementation 'org.apache.xmlbeans:xmlbeans:5.1.1'
+
+    // 압축 파일 지원 (필수)
+    implementation 'org.apache.commons:commons-compress:1.21'
+
+    // PDF 변환 기능 (선택)
+    implementation 'org.apache.poi:poi-scratchpad:5.2.3'
+    // implementation 'com.sun.mail:jakarta.mail:2.1.2'
 	implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.4'		//mybatis
-	implementation("net.nurigo:sdk:4.3.0")			// coolSMS
-    implementation("org.json:json:20210307")		// JSON 처리 관련 의존성
-	 
-    implementation("io.jsonwebtoken:jjwt-api:0.12.6")	   // JWT
-    runtimeOnly("io.jsonwebtoken:jjwt-impl:0.12.6")			// JWT
-    runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.12.6")		 // JWT Jackson 사용 시 필요
+	implementation("net.nurigo:sdk:4.3.0")											// coolSMS
+    implementation("org.json:json:20210307")										// JSON 처리 관련 의존성
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.5.0'		// swagger
+    implementation("io.jsonwebtoken:jjwt-api:0.12.6")	  							// JWT
+    runtimeOnly("io.jsonwebtoken:jjwt-impl:0.12.6")									// JWT
+    runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.12.6")		 						// JWT Jackson 사용 시 필요
 	compileOnly 'org.projectlombok:lombok'
 	runtimeOnly 'org.mariadb.jdbc:mariadb-java-client'
 	annotationProcessor 'org.projectlombok:lombok'
@@ -51,6 +90,9 @@ dependencies {
 }
 
 
+tasks.withType(JavaCompile).configureEach {
+    options.annotationProcessorPath = configurations.annotationProcessor
+}
 
 
 

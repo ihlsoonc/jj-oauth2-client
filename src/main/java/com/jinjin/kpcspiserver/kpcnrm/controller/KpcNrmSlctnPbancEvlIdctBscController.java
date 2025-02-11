@@ -18,8 +18,8 @@ public class KpcNrmSlctnPbancEvlIdctBscController {
 
     // 조건 기반으로 데이터 조회
     @GetMapping("/select-all")
-    public ResponseEntity<List<Map<String, Object>>> queryNrmSlctnPbancEvlIdct(@RequestParam Map<String, Object> params) {
-        List<Map<String, Object>> result = pbancEvlService.selectAllNrmSlctnPbancEvlIdctBsc(params);
+    public ResponseEntity<Map<String, Object>> queryNrmSlctnPbancEvlIdct(@RequestParam Map<String, Object> params) {
+        Map<String, Object> result = pbancEvlService.selectAllNrmSlctnPbancEvlIdctBsc(params);
         return ResponseEntity.ok(result);
     }
 

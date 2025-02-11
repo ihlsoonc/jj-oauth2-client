@@ -20,14 +20,18 @@ public class KpcNrmSlctnPbancBscService {
     private final KpcNrmSlctnPbancBscMapper pbancBscMapper;
 
     // 조건 기반으로 데이터 조회
-    public List<Map<String, Object>> queryNrmSlctnPbancBsc(Map<String, Object> params) {
+    public Map<String, Object> queryNrmSlctnPbancBsc(Map<String, Object> params) {
         log.info("Received params: {}", params); // params를 JSON 형태로 출력
         try {
             List<Map<String, Object>> results = pbancBscMapper.queryNrmSlctnPbancBsc(params);
             if (results == null || results.isEmpty()) {
                 throw new NoDataException("조회된 데이터가 없습니다.");
             }
-            return results;
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "성공적으로 조회되었습니다.");
+            response.put("results", results);
+            return response;
         } catch (NoDataException e) {
             throw e;
         } catch (Exception e) {
@@ -44,8 +48,12 @@ public class KpcNrmSlctnPbancBscService {
             if (result == null || result.isEmpty()) {
                 throw new NotFoundException("해당 데이터를 찾을 수 없습니다.");
             }
-
-            return result;
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "성공적으로 조회되었습니다.");
+            response.put("results", result);
+            return response;
+    
 
         } catch (NotFoundException e) {
             throw e;
@@ -65,6 +73,7 @@ public class KpcNrmSlctnPbancBscService {
             int affectedRows = pbancBscMapper.insertNrmSlctnPbancBsc(requstBody);
             if (affectedRows > 0) {
                 Map<String, Object> response = new HashMap<>();
+                response.put("success", true);
                 response.put("message", "데이터가 성공적으로 등록되었습니다.");
                 return response;
             } else {
@@ -86,6 +95,7 @@ public class KpcNrmSlctnPbancBscService {
             int affectedRows = pbancBscMapper.updateNrmSlctnPbancBsc(requstBody);
             if (affectedRows > 0) {
                 Map<String, Object> response = new HashMap<>();
+                response.put("success", true);
                 response.put("message", "데이터가 성공적으로 수정되었습니다.");
                 return response;
             } else {
@@ -104,6 +114,7 @@ public class KpcNrmSlctnPbancBscService {
             int affectedRows = pbancBscMapper.deleteNrmSlctnPbancBsc(requstBody);
             if (affectedRows > 0) {
                 Map<String, Object> response = new HashMap<>();
+                response.put("success", true);
                 response.put("message", "데이터가 성공적으로 삭제되었습니다.");
                 return response;
             } else {

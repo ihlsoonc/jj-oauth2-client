@@ -8,6 +8,7 @@ import com.jinjin.kpcspiserver.kpcnrm.mapper.KpcNrmAthlSeMapper;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -22,13 +23,17 @@ public class KpcNrmAthlSeService {
      * 체육인구분 전체 리스트 조회
      * @return 체육인구분 정보 리스트
      */
-    public List<Map<String, Object>> selectAllNrmAthlSe() {
+    public Map<String, Object> selectAllNrmAthlSe() {
         try {
             List<Map<String, Object>> results = athlSeMapper.selectAllNrmAthlSe();
             if (results == null || results.isEmpty()) {
                 throw new NoDataException("조회된 데이터가 없습니다.");
             }
-            return results;
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "성공적으로 조회되었습니다.");
+            response.put("results", results);
+            return response;
         } catch (NoDataException e) {
             throw e;
         } catch (Exception e) {

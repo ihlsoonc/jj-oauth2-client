@@ -94,7 +94,7 @@ public class CustomLogoutFilter extends GenericFilterBean {
         // Refresh 토큰 검증
         Map<String, Object> validationResult = jwtUtil.validateRefresh(refreshToken);
         if (Boolean.FALSE.equals(validationResult.get("valid"))) {
-            ErrorResponse errorResponse = new ErrorResponse(
+            ErrorResponse errorResponse = new ErrorResponse(false,
                 HttpStatus.UNAUTHORIZED.value(),
                 (String) validationResult.get("errorCode"),
                 (String) validationResult.get("message")

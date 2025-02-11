@@ -12,6 +12,7 @@ import lombok.AllArgsConstructor;
 @Getter
 @AllArgsConstructor
 public class ErrorResponse {
+    private Boolean success;
     private int status;       // HTTP 상태 코드 (예: 400, 404, 500)
     private String errorCode; // 에러 코드 (예: "Bad Request", "Not Found")
     private String message;   // 에러 메시지 (예: "요청이 잘못되었습니다.")
@@ -37,6 +38,7 @@ public class ErrorResponse {
      */
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
+        map.put("success", this.success);
         map.put("status", this.status);
         map.put("errorCode", this.errorCode);
         map.put("message", this.message);
