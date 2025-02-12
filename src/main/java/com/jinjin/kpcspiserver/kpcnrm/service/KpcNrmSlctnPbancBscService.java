@@ -23,17 +23,19 @@ public class KpcNrmSlctnPbancBscService {
     public Map<String, Object> queryNrmSlctnPbancBsc(Map<String, Object> params) {
         log.info("Received params: {}", params); // params를 JSON 형태로 출력
         try {
+            Map<String, Object> response = new HashMap<>();
             List<Map<String, Object>> results = pbancBscMapper.queryNrmSlctnPbancBsc(params);
             if (results == null || results.isEmpty()) {
-                throw new NoDataException("조회된 데이터가 없습니다.");
+                response.put("success", true);
+                response.put("message", "현재 조건에 검색 결과가 없습니다.");
+                return response;
             }
-            Map<String, Object> response = new HashMap<>();
+
             response.put("success", true);
             response.put("message", "성공적으로 조회되었습니다.");
             response.put("results", results);
             return response;
-        } catch (NoDataException e) {
-            throw e;
+
         } catch (Exception e) {
             throw new DataAccessException("데이터 조회 중 오류가 발생하였습니다.", e);
         }
@@ -44,19 +46,17 @@ public class KpcNrmSlctnPbancBscService {
 
         try {
             Map<String, Object> result = pbancBscMapper.selectNrmSlctnPbancBsc(params);
-
-            if (result == null || result.isEmpty()) {
-                throw new NotFoundException("해당 데이터를 찾을 수 없습니다.");
-            }
             Map<String, Object> response = new HashMap<>();
+            if (result == null || result.isEmpty()) {
+                response.put("success", true);
+                response.put("message", "해당 데이터를 찾을 수 없습니다.");
+                return response;
+            }
+
             response.put("success", true);
             response.put("message", "성공적으로 조회되었습니다.");
             response.put("results", result);
             return response;
-    
-
-        } catch (NotFoundException e) {
-            throw e;
 
         } catch (Exception e) {
             throw new DataAccessException("데이터 조회 중 오류가 발생하였습니다.", e);
