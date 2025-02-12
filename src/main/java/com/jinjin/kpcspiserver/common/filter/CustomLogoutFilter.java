@@ -101,7 +101,7 @@ public class CustomLogoutFilter extends GenericFilterBean {
         } catch (Exception e) {
             ErrorResponse errorResponse = new ErrorResponse(false,
             HttpStatus.UNAUTHORIZED.value(),
-            "REFRESH_INVALIE",
+            "REFRESH_INVALID",
             "Faile to extract refresh in request body");
             log.error("\n\n------ {} : {}",errorResponse);
             response.setContentType("application/json; charset=UTF-8"); // UTF-8 설정
