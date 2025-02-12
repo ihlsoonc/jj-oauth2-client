@@ -11,12 +11,12 @@
        . doFilter(ServletRequest, ServletResponse, FilterChain):
          - HTTP 요청을 CustomLogoutFilter에 맞게 변환 후 처리
        . doFilter(HttpServletRequest, HttpServletResponse, FilterChain):
-         - 로그아웃 요청("/logout")을 처리
+         - 로그아웃 요청("/kpcspi-logout")을 처리
          - Refresh 토큰 검증 및 삭제
          - 쿠키에 저장된 Refresh 토큰 제거 */
 
 /* - 동작 과정:
-       . 로그아웃 요청인지 확인 (URI: `/logout`, 메서드: `POST`)
+       . 로그아웃 요청인지 확인 (URI: `/kpcspi-logout`, 메서드: `POST`)
        . Refresh 토큰 검증:
          - 쿠키에서 Refresh 토큰 추출
          - 유효성 검사 (만료 여부, 카테고리 확인)
@@ -31,6 +31,7 @@
 
 package com.jinjin.kpcspiserver.common.filter;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jinjin.kpcspiserver.common.error.dto.ErrorResponse;
 import com.jinjin.kpcspiserver.common.jwt.repository.RefreshRepository;
 import com.jinjin.kpcspiserver.common.jwt.service.JWTUtil;
@@ -48,7 +49,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.filter.GenericFilterBean;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.Map;
 
 /*
@@ -72,7 +75,7 @@ public class CustomLogoutFilter extends GenericFilterBean {
         // Path and method verification
         String requestUri = request.getRequestURI();
 
-        if (!requestUri.matches("/logout")) {
+        if (!requestUri.matches("/kpcspi-logout")) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -86,9 +89,32 @@ public class CustomLogoutFilter extends GenericFilterBean {
         }
 
         // Get refresh token from cookies
-        String refreshToken = jwtUtil.getRefreshTokenFromCookies(request, "Refresh");
+        // String refreshToken = jwtUtil.getRefreshTokenFromCookies(request, "Refresh");
+
+        // Get refresh token from request body
+        String refreshToken = null;
+
+        try (BufferedReader reader = request.getReader()) {
+            ObjectMapper objectMapper = new ObjectMapper();
+            Map<String, String> requestBody = objectMapper.readValue(reader, Map.class);
+            refreshToken = requestBody.get("refresh");
+        } catch (Exception e) {
+            ErrorResponse errorResponse = new ErrorResponse(false,
+            HttpStatus.UNAUTHORIZED.value(),
+            "REFRESH_INVALIE",
+            "Faile to extract refresh in request body");
+            log.error("\n\n------ {} : {}",errorResponse);
+            response.setContentType("application/json; charset=UTF-8"); // UTF-8 설정
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            String responseBody = errorResponse.toJson();
+            response.getWriter().write(responseBody); // 응답 본문 전송
+            return; 
+        }
+
+
+        // 로그 출력 (확인용)
         if (refreshToken == null) {
-            log.error("\n------   During logout No cookies found in the request.");
+            log.error("\n------   During logout No refresh found in the request.");
         }
 
         // Refresh 토큰 검증
@@ -105,7 +131,6 @@ public class CustomLogoutFilter extends GenericFilterBean {
             // JSON 형태로 응답 본문 작성
             String responseBody = errorResponse.toJson();
             response.getWriter().write(responseBody); // 응답 본문 전송
-        
             return; 
         }
 
@@ -118,5 +143,22 @@ public class CustomLogoutFilter extends GenericFilterBean {
         cookie.setPath("/");
         response.addCookie(cookie);
         response.setStatus(HttpServletResponse.SC_OK);
+        
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
+    
+        // 응답 JSON 생성
+        Map<String, Object> responseData = new HashMap<>();
+        responseData.put("success", true);
+        responseData.put("message", "로그아웃되었습니다.");
+    
+        // JSON 변환 및 응답 전송
+        ObjectMapper objectMapper = new ObjectMapper();
+        String jsonResponse = objectMapper.writeValueAsString(responseData);
+    
+        response.getWriter().write(jsonResponse);
+        response.getWriter().flush(); // 버퍼 비우기
+        
+        return;
     }
 }
