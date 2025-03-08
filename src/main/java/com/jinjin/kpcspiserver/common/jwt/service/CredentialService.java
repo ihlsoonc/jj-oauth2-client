@@ -81,9 +81,9 @@ public class CredentialService {
         results.put("refresh_token", refreshToken);
 
         //access token을 새로 발급할 때마다 refresh token을 재발급 한다면
-        if (jwtProperties.getReissusRefresh().toLowerCase() == "yes") {
+        if (jwtProperties.getReissusRefreshWithAccessIssue().toLowerCase() == "yes") {
             String newRefresh = jwtUtil.createJwt("Refresh", username, role, jwtProperties.getRefreshTokenExpiration());  
-            refreshRepository.deleteByrefresh(refreshToken);
+            refreshRepository.deleteByRefresh(refreshToken);
             jwtUtil.addRefreshEntity(username, newRefresh, jwtProperties.getRefreshTokenExpiration());
             results.put("refresh_token", newRefresh);
             results.put("message", "Access Token과 refres token이 재발급되었습니다.");

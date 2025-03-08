@@ -20,10 +20,15 @@ security:
   permit-all-paths:
     - /credential/token
     - /credential/token-refresh
+    - /reissue-access-token
+    - /login/jinjin
+    - /login/naver
+    - /login
     - /kpcmain
     - /index.html
     - /WEB-INF/**
     - /WEB-INF/views/**
+    - /WEB-INF/views/login.jsp
     - /assets/**
     - /css/**
     - /icons/**
@@ -37,8 +42,8 @@ jwt:
   accessTokenExpiration: 300000                          # Access Token의 유효 기간 (밀리초 기준, 2시간 7200000)
   refreshTokenExpiration: 864000000                      # Refresh Token의 유효 기간 (밀리초 기준, 10일 864000000)
   cookieMaxAge: 864000                                    # Refresh Token을 담은 쿠키의 유효 기간 (초 기준, 10일 864000)
-  reissusRefresh : 'yes'                                   # yes인 경우에는 access token을 재발급할 때 refresh token도 재발급한다.
-
+  reissusRefreshWithAccessIssue : 'yes'                   # yes인 경우에는 access token을 재발급할 때 refresh token도 재발급한다.
+  putTokenInBody : 'yes'                                  # yes인 경우에는 발급한 access token과 refresh token을 response body에
 
 # CoolSMS API 설정
 coolsms:

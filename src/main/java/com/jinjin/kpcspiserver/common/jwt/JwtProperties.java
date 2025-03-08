@@ -26,5 +26,6 @@ public class JwtProperties {
     private Long accessTokenExpiration;
     private Long refreshTokenExpiration;
     private Integer cookieMaxAge;
-    private String reissusRefresh;
+    private String reissusRefreshWithAccessIssue;
+    private String putTokenInBody;
 }

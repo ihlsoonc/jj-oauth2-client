@@ -1,55 +1,11 @@
-/**
- * 주요 클래스 설명:
- * - SecurityConfig:
- *   Spring Security의 필터 체인을 구성하고 인증 및 권한 관련 설정을 정의
- */
 
-/**
- * 주요 필드 및 메서드 설명:
- * 1. jwtUtil:
- *    - JWT 관련 작업을 처리하는 유틸리티 객체
- * 2. refreshRepository:accessRepository
- *    - 토큰 관리에 필요한 데이터베이스 레포지토리
- * 3. jwtProperties:
- *    - JWT 관련 설정 정보를 보관하는 프로퍼티 객체
- * 4. securityFilterChain(HttpSecurity http, MvcRequestMatcher.Builder mvc):
- *    - Spring Security의 필터 체인을 구성
- *    - 주요 설정:
- *      . CORS 정책 정의
- *      . 특정 경로에 대해 접근 제어 설정
- *      . 세션 상태를 STATELESS로 설정하여 세션 비활성화
- *      . Content Security Policy(CSP)와 X-Frame-Options 설정
- * 5. mvc(HandlerMappingIntrospector introspector):
- *    - MVC 요청 매처 빌더를 생성
- *    - Spring MVC 요청 경로와 패턴을 매칭
- * 6. bCryptPasswordEncoder():
- *    - BCrypt 해싱 알고리즘을 사용하는 비밀번호 인코더를 빈으로 등록
- * 7. authenticationManager(AuthenticationConfiguration authConfiguration):
- *    - Spring Security 인증 관리자 빈 등록
- */
-
-/**
- * 주요 필터 추가:
- * 1. LoginFilter: 로그인 요청 처리
- *    - Access Token 및 Refresh Token 발급
- * 2. JWTFilter:
- *    - 요청의 JWT 토큰을 검증하여 사용자 인증
- * 3. CustomLogoutFilter:
- *    - 로그아웃 요청 처리
- *    - Refresh Token 삭제 및 쿠키 초기화
- * 4. RequestLoggingFilter:
- *    - 요청 정보(URI, 메서드, 헤더 등)를 로깅
- */
 
 
  package com.jinjin.kpcspiserver.config;
 
 import org.springframework.core.env.Environment;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -58,16 +14,32 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.LogoutFilter;
+import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
+import org.springframework.security.web.server.authentication.logout.ServerLogoutSuccessHandler;
 import org.springframework.security.web.servlet.util.matcher.MvcRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.servlet.handler.HandlerMappingIntrospector;
 
+// oAuth2 client
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
+import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
+import org.springframework.security.oauth2.client.oidc.web.server.logout.OidcClientInitiatedServerLogoutSuccessHandler;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+// import org.springframework.security.oauth2.client.registration.ReactiveClientRegistrationRepository;
+import org.springframework.security.oauth2.client.web.AuthorizationRequestRepository;
+import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
+import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import com.jinjin.kpcspiserver.common.oauth2client.config.CustomClientRegistrationRepository;
+import com.jinjin.kpcspiserver.common.oauth2client.repository.HttpCookieOAuth2AuthorizationRequestRepository;
+import com.jinjin.kpcspiserver.common.oauth2client.service.CustomOAuth2UserService;
+import com.jinjin.kpcspiserver.common.oauth2client.service.CustomOidcUserService;
+
+// Filter
 import com.jinjin.kpcspiserver.common.filter.CustomLogoutFilter;
 import com.jinjin.kpcspiserver.common.filter.JWTFilter;
 import com.jinjin.kpcspiserver.common.filter.RequestLoggingFilter;
-import com.jinjin.kpcspiserver.common.jwt.JwtProperties;
-import com.jinjin.kpcspiserver.common.jwt.repository.RefreshRepository;
-import com.jinjin.kpcspiserver.common.jwt.service.JWTUtil;
+import com.jinjin.kpcspiserver.common.filter.SecurityContextLoggingFilter;
+
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -84,18 +56,6 @@ import java.util.stream.Collectors;
 // @AllArgsConstructor
 public class SecurityConfig {
 
-    // AuthenticationConfiguration: Spring Security에서 인증 관리와 관련된 설정을 제공
-    private final AuthenticationConfiguration authConfiguration; 
-
-    // JwtProperties: JWT 관련 설정(토큰 만료 시간, 키 등)을 담고 있는 프로퍼티 객체
-    private final JwtProperties jwtProperties;
-
-    // JWTUtil: JWT 생성 및 검증, 토큰 처리 로직을 담당하는 유틸리티 클래스
-    private final JWTUtil jwtUtil;
-
-    // RefreshRepository: Refresh 토큰의 데이터베이스 저장소
-    private final RefreshRepository refreshRepository;
-
     // Environment: 애플리케이션의 환경 정보 객체, 설정 파일(application.properties 등)의 값을 읽어올 수 있음
     private final Environment environment;
 
@@ -104,6 +64,19 @@ public class SecurityConfig {
 
     // permitAll path의 정의
     private final SecurityProperties securityProperties;
+
+    // oAuth2Login 성공 후 호출 서비스(네이버 등)
+    private final CustomOAuth2UserService customOAuth2UserService;
+    // oAuth2 login 성공 후 호출 서비스(jinjin)
+    private final CustomOidcUserService customOidcUserService;
+    // oAhth2 client registration정보용 repository
+    private final CustomClientRegistrationRepository CustomClientRegistrationRepository;
+
+    private final  AuthenticationSuccessHandler customSuccessHandler;
+    private final  OAuth2AuthorizedClientService customAuthorizedClientService;
+    private final  JWTFilter jwtfilter;
+    private final  CustomLogoutFilter customLogoutFilter;
+    // private ReactiveClientRegistrationRepository clientRegistrationRepository;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, MvcRequestMatcher.Builder mvc) throws Exception {
@@ -115,7 +88,10 @@ public class SecurityConfig {
         http.csrf(AbstractHttpConfigurer::disable)      // CSRF 보호 비활성화
             .httpBasic(AbstractHttpConfigurer::disable)     // HTTP Basic 인증 비활성화
             .formLogin(AbstractHttpConfigurer::disable);       // Form-based 로그인 비활성화
-            
+        log.info("🚫 CSRF 보호 비활성화");
+        log.info("🚫 HTTP Basic 인증 비활성화");
+        log.info("🚫 폼 로그인 비활성화");
+
         // CORS 설정
         http.cors(cors -> cors.configurationSource(request -> {
             CorsConfiguration configuration = new CorsConfiguration();
@@ -127,32 +103,53 @@ public class SecurityConfig {
             } catch (NullPointerException e) {
                 allowedOrigins = Collections.emptyList(); // 문제 발생시 빈 리스트로 대체
             }
-            allowedOrigins.add("http://localhost:" + serverPortStr); // 서버 port 추가 
+            // log.info("🔥 CORS allowedOrigins: {}", allowedOrigins);
             configuration.setAllowedOrigins(allowedOrigins);
-
             configuration.setAllowedMethods(Collections.singletonList("*")); // 모든 HTTP 메서드 허용
             configuration.setAllowCredentials(true); // 쿠키 및 인증 정보 포함 허용
             configuration.setAllowedHeaders(Collections.singletonList("*")); // 모든 헤더 허용
             configuration.setMaxAge(3600L); // 옵션 요청(Preflight) 캐싱 시간 설정 (3600초 = 1시간)
             configuration.setExposedHeaders(Arrays.asList("Authorization")); // 클라이언트에 노출할 헤더 설정
-            
-            // CORS 설정 로깅
-            // logger.info("\n------------------  CORS Configuration allowed Origins: {}\n", configuration.getAllowedOrigins());
-            return configuration; // 완성된 CORS 설정 반환
+            return configuration; 
         }));
 
+        // application.yml에서 읽어온 경로를 permitAll 처리
         http.authorizeHttpRequests(authorize -> {
-            // application.yml에서 읽어온 경로를 permitAll 처리
-            securityProperties.getPermitAllPaths().forEach(path ->
-                authorize.requestMatchers(path).permitAll()
-            );
-
+            
+            securityProperties.getPermitAllPaths().forEach(path -> {
+                authorize.requestMatchers(path).permitAll();
+                log.info("✅ Permit all path {}", path);
+            });
             // 그 외 모든 요청은 인증 필요
-            authorize.anyRequest().authenticated();
+            authorize.anyRequest().authenticated(); 
+            log.info("🔹 그외 모든 요청은 인증 필요");
         });
+        
 
-        // 세션 관리 설정
+        // 세션 관리 설정 (stateless로)
         http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+
+        // oAuth2 client login설정
+        http
+        .oauth2Login(oauth2 -> oauth2
+            .loginPage("/login")
+            .clientRegistrationRepository(CustomClientRegistrationRepository.clientRegistrationRepository())        // Client 등록 저장소 설정
+            .authorizedClientService(customAuthorizedClientService)                                                 //인증 클라이언트 서비스 설정 :로그인 성공 후, 인증 정보를 저장/관리하는 서비스
+            .successHandler(customSuccessHandler)                                                                   // 로그인 성공 핸들러 설정 :로그인 성공 후 실행할 로직 (토큰발급 등)
+            .authorizationEndpoint(endpoint ->                                                                      // Authorization 요청 저장소 설정 : 인증 요청 정보를 쿠키에 저장하는 설정
+                endpoint.authorizationRequestRepository(httpCookieOAuth2AuthorizationRequestRepository())
+            )
+            .userInfoEndpoint(userInfo -> userInfo                                                                  // 로그인 후 사용자 정보 가져오기 설정
+                .userService(customOAuth2UserService)                                                                   // 일반 OAuth2 로그인 처리
+                .oidcUserService(customOidcUserService)                                                                 // OIDC 로그인 처리
+            )
+        );
+
+        http
+        .logout(logout -> logout
+                    .logoutSuccessHandler( oidcLogoutSuccessHandler(null)));
+
+            // .logoutSuccessHandler((LogoutSuccessHandler) oidcLogoutSuccessHandler(clientRegistrationRepository)));
 
         // 보안 헤더 설정
         http.headers(headers -> headers
@@ -161,11 +158,13 @@ public class SecurityConfig {
                 .contentSecurityPolicy(csp -> csp.policyDirectives(cspPolicy))
         );
 
-        // 필터 추가 
         // JWT 인증 필터 (로그인 이후의 요청을 처리하기 위한 필터)
-        http.addFilterBefore(new JWTFilter(jwtUtil, securityProperties), UsernamePasswordAuthenticationFilter.class);
-        http.addFilterBefore(new CustomLogoutFilter(jwtUtil, refreshRepository), LogoutFilter.class);
+        http.addFilterBefore(jwtfilter, UsernamePasswordAuthenticationFilter.class);
+
+        http.addFilterBefore(customLogoutFilter, LogoutFilter.class);
+        // 로깅을 위한 필터
         http.addFilterBefore(new RequestLoggingFilter(), UsernamePasswordAuthenticationFilter.class);
+        http.addFilterBefore(new SecurityContextLoggingFilter(), UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 
@@ -181,10 +180,45 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    // 인증 관리자 빈 등록
+    //OAuth2AuthorizationRequest를 cookie에 저장(세션에 있는 정보가 login후 참조 불가능으로 저장 후 참조용용)
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfiguration) throws Exception {
-        return authConfiguration.getAuthenticationManager();
+    public AuthorizationRequestRepository<OAuth2AuthorizationRequest> httpCookieOAuth2AuthorizationRequestRepository() {
+        return new HttpCookieOAuth2AuthorizationRequestRepository();
     }
 
+    // @Bean
+    // private ServerLogoutSuccessHandler oidcLogoutSuccessHandler(ReactiveClientRegistrationRepository clientRegistrationRepository2) {
+    //     OidcClientInitiatedServerLogoutSuccessHandler oidcLogoutSuccessHandler =
+    //             new OidcClientInitiatedServerLogoutSuccessHandler(this.clientRegistrationRepository);
+
+	// 	// Sets the location that the End-User's User Agent will be redirected to
+	// 	// after the logout has been performed at the Provider
+	// 	oidcLogoutSuccessHandler.setPostLogoutRedirectUri("{baseUrl}");
+
+	// 	return oidcLogoutSuccessHandler;
+	// }
+
+    @Bean
+    public LogoutSuccessHandler oidcLogoutSuccessHandler(ClientRegistrationRepository clientRegistrationRepository) {
+        log.info("oidcLogoutSuccessHandler() 호출됨");
+    
+        OidcClientInitiatedLogoutSuccessHandler handler = new OidcClientInitiatedLogoutSuccessHandler(clientRegistrationRepository);
+        String postLogoutRedirectUri = "http://localhost:3000/kpcmain";  // 여기에 원하는 주소 설정
+        handler.setPostLogoutRedirectUri(postLogoutRedirectUri);
+    
+        log.debug("PostLogoutRedirectUri 설정 완료: {}", postLogoutRedirectUri);
+    
+        return handler;
+    }
+    
+
 }
+
+
+
+
+                        
+
+
+
+ 

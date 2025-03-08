@@ -47,6 +47,7 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
 import org.springframework.web.filter.GenericFilterBean;
 
 import java.io.BufferedReader;
@@ -60,6 +61,7 @@ import java.util.Map;
 
 @AllArgsConstructor
 @Slf4j
+@Component
 public class CustomLogoutFilter extends GenericFilterBean {
 
     private final JWTUtil jwtUtil;
@@ -135,7 +137,7 @@ public class CustomLogoutFilter extends GenericFilterBean {
         }
 
         // Delete refresh token from DB
-        refreshRepository.deleteByrefresh(refreshToken);
+        refreshRepository.deleteByRefresh(refreshToken);
 
         // Set refresh token cookie value to null
         Cookie cookie = new Cookie("Refresh", null);

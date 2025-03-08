@@ -50,9 +50,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import com.jinjin.kpcspiserver.common.user.dto.CustomUserDetails;
-import com.jinjin.kpcspiserver.common.user.entity.UserEntity;
 import com.jinjin.kpcspiserver.common.error.dto.ErrorResponse;
+import com.jinjin.kpcspiserver.common.jwt.dto.UserDto;
+import com.jinjin.kpcspiserver.common.jwt.service.CustomUserDetails;
 import com.jinjin.kpcspiserver.common.jwt.service.JWTUtil;
 import com.jinjin.kpcspiserver.config.SecurityProperties;
 
@@ -76,7 +76,6 @@ public class JWTFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String requestURI = request.getRequestURI();
-        // boolean excluded = EXCLUDED_URIS.stream().anyMatch(requestURI::startsWith);
         Set<String> excludedUris = new HashSet<>(securityProperties.getPermitAllPaths()); // 필터 예외 URI 가져오기
         boolean excluded = excludedUris.stream().anyMatch(requestURI::startsWith);
     
@@ -84,7 +83,7 @@ public class JWTFilter extends OncePerRequestFilter {
             log.info("\n--------------------   Jwt filter is excluded for URL: {}", request.getRequestURL()+"\n");
             return true; // 제외 대상인 경우 true 반환
         }
-    
+        log.info("🔑--------------------   Jwt filter  for URL: {}", request.getRequestURL()+"\n");
         return false; // 제외 대상이 아닌 경우 false 반환
     }
 
@@ -135,12 +134,18 @@ public class JWTFilter extends OncePerRequestFilter {
         String role = jwtUtil.getRole(token);
 
         // 사용자 정보로 UserEntity 객체 생성
-        UserEntity userEntity = new UserEntity();
-        userEntity.setUsername(username);
-        userEntity.setRole(role);
+        // UserEntity userEntity = new UserEntity();
+        // userEntity.setUsername(username);
+        // userEntity.setRole(role);
 
-        // 사용자 정보를 기반으로 CustomUserDetails 객체 생성
-        CustomUserDetails customUserDetails = new CustomUserDetails(userEntity);
+        // // 사용자 정보를 기반으로 CustomUserDetails 객체 생성
+        // CustomUserDetails customUserDetails = new CustomUserDetails(userEntity);
+
+        UserDto userDto = new UserDto(username, role);
+
+        // DTO 기반으로 CustomUserDetails 생성
+        CustomUserDetails customUserDetails = new CustomUserDetails(userDto);
+
 
         // 인증 토큰 생성 및 SecurityContext에 설정
         UsernamePasswordAuthenticationToken authToken =

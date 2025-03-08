@@ -6,9 +6,9 @@ import org.springframework.transaction.annotation.Transactional;
 import com.jinjin.kpcspiserver.common.jwt.entity.RefreshEntity;
 
 public interface RefreshRepository extends JpaRepository<RefreshEntity, Long> {
-    Boolean existsByrefresh(String refresh);
+    Boolean existsByRefresh(String refresh);
 
     @Transactional
-    void deleteByrefresh(String refresh);
+    void deleteByRefresh(String refresh);
 
 }

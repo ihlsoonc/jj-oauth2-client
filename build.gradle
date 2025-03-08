@@ -24,25 +24,19 @@ repositories {
 }
 
 dependencies {
-	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-	implementation 'org.springframework.boot:spring-boot-starter-data-redis'
-	implementation 'org.springframework.boot:spring-boot-starter-mustache'
-	implementation 'org.springframework.boot:spring-boot-starter-oauth2-authorization-server'
-	implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
-	implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
-	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.4'
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 	implementation 'org.springframework.boot:spring-boot-starter-web-services'
-	    // AeroGear OTP (2단계 인증)
-    // implementation 'org.jboss.aerogear:aerogear-otp-java:1.0.0'
-
-    // // AeroGear Push (푸시 알림)
-    // implementation 'org.jboss.aerogear:aerogear-push:2.3.0'
-
-    // // AeroGear Security (OAuth2 인증)
-    // implementation 'org.jboss.aerogear:aerogear-security:2.1.1'
-
-
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+	implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+	implementation 'org.springframework.boot:spring-boot-starter-mustache'
+	implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'io.jsonwebtoken:jjwt-api:0.12.3'
+    implementation 'io.jsonwebtoken:jjwt-impl:0.12.3'
+    implementation 'io.jsonwebtoken:jjwt-jackson:0.12.3'
+	// implementation 'commons-codec:commons-codec:1.15'
 
     // MapStruct 라이브러리
     implementation 'org.mapstruct:mapstruct:1.5.5.Final'
@@ -57,10 +51,7 @@ dependencies {
     // Lombok + MapStruct 호환성 해결
     annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
 
-
-
-
-	//      Apache POI 기본 라이브러리
+	// Apache POI 기본 라이브러리
     implementation 'org.apache.poi:poi-ooxml:5.2.3'
 
     // XML 처리 (필수)
@@ -87,14 +78,20 @@ dependencies {
 	testImplementation 'org.springframework.security:spring-security-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
-}
+	// AeroGear OTP (2단계 인증)
+    // implementation 'org.jboss.aerogear:aerogear-otp-java:1.0.0'
 
+    // AeroGear Push (푸시 알림)
+    // implementation 'org.jboss.aerogear:aerogear-push:2.3.0'
+
+    // AeroGear Security (OAuth2 인증)
+    // implementation 'org.jboss.aerogear:aerogear-security:2.1.1'
+
+}
 
 tasks.withType(JavaCompile).configureEach {
     options.annotationProcessorPath = configurations.annotationProcessor
 }
-
-
 
 tasks.named('test') {
 	useJUnitPlatform()

@@ -171,7 +171,7 @@ public class JWTUtil {
         }
     
         // DB에 토큰 존재 여부 확인
-        boolean isExist = refreshRepository.existsByrefresh(refreshToken);
+        boolean isExist = refreshRepository.existsByRefresh(refreshToken);
         if (!isExist) {
             Map<String, Object> errorResponse = new HashMap<>();
             errorResponse.put("valid", false);
