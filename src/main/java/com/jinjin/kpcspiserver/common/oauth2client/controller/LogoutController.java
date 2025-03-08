@@ -92,7 +92,7 @@ public class LogoutController {
     
         log.info("✅ 로그아웃 성공");
         Map<String, Object> responseBody = new HashMap<>();
-        responseBody.put("message", "로그아웃이");
+        responseBody.put("message", "로그아웃이 성공하였습니다.");
         responseBody.put("success", true);    
         return ResponseEntity.ok(responseBody);
     }
