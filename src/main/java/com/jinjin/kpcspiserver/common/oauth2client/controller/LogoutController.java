@@ -140,8 +140,14 @@ public class LogoutController {
 
             log.info("✅ 네이버 로그아웃 응답 코드: {}", response.getStatusCode());
             log.info("✅ 네이버 로그아웃 응답 본문: {}", response.getBody());
+            
+            if (!response.getStatusCode().is2xxSuccessful()) { // ✅ 올바른 코드
 
-            return ResponseEntity.ok(response.getBody());
+                log.info("✅ 네이버 로그아웃 오류 발생");
+                Map<String, Object> responseBody = new HashMap<>();
+                responseBody.put("message", "로그아웃 오류.");
+                responseBody.put("success", false);    
+            }
 
         } catch (HttpClientErrorException e) {
             log.error("🚨 네이버 로그아웃 요청 실패: {} - {}", e.getStatusCode(), e.getResponseBodyAsString());
@@ -153,6 +159,13 @@ public class LogoutController {
             log.error("🚨 네이버 로그아웃 중 예상치 못한 오류 발생: {}", e.getMessage(), e);
             return ResponseEntity.internalServerError().body("네이버 로그아웃 중 오류 발생: " + e.getMessage());
         }
+                            
+        log.info("✅ 네이버 로그아웃 성공");
+        Map<String, Object> responseBody = new HashMap<>();
+        responseBody.put("message", "로그아웃이 성공하였습니다.");
+        responseBody.put("success", true);    
+        return ResponseEntity.ok(responseBody);
+
     }
 
     private Map<String, String> getNaverLogoutParams(String accessToken) {
