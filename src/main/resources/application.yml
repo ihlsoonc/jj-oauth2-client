@@ -5,71 +5,40 @@
 # quasar build 후 spring boot와 같은 port를 사용하는 경우에는 주석처리한다.
 # Spring Security의 Cors설정에서 allowed Origin에서 사용
 client:
- web-ports:
-  - 9000
-  - 3000
+  env: dev
+
+  web-ports:
+    - 9000
+
+  allowed-origins:
+    - http://localhost:9000
+  
+app:
+  oauth2:
+    redirect:
+      allowed-origins:
+        - http://localhost:9000
+
+
+# SecurityCongig.java에서 permitAll
+security:
+  permit-all-paths:
+    - /error
 
 
 # sql과 파라메터를 로깅하려면 yes 아니면 no
 sqlLogging: "yes"
 
-# SecurityCongig.java에서 permitAll,및 jwt filter exclude할 path정의
-# - /api/jwt/get-access
-# - /reissue-access-token
-security:
-  permit-all-paths:
-    - /credential/token
-    - /credential/token-refresh
-    - /reissue-access-token
-    - /login/jinjin
-    - /login/naver
-    - /login
-    - /kpcmain
-    - /index.html
-    - /WEB-INF/**
-    - /WEB-INF/views/**
-    - /WEB-INF/views/login.jsp
-    - /assets/**
-    - /css/**
-    - /icons/**
-    - /images/**
-    - /favicon.ico
-    - /error/**
-
-# JWT 관련 설정
-jwt:
-  secret: "1@Ml9demE7lEwK#zc3v5X!d29yM6s8@j#DYSycrhk0fYm1HdU!TyGv14SSIpdf"    # JWT 토큰 서명에 사용할 비밀 키
-  accessTokenExpiration: 300000                          # Access Token의 유효 기간 (밀리초 기준, 2시간 7200000)
-  refreshTokenExpiration: 864000000                      # Refresh Token의 유효 기간 (밀리초 기준, 10일 864000000)
-  cookieMaxAge: 864000                                    # Refresh Token을 담은 쿠키의 유효 기간 (초 기준, 10일 864000)
-  reissusRefreshWithAccessIssue : 'yes'                   # yes인 경우에는 access token을 재발급할 때 refresh token도 재발급한다.
-  putTokenInBody : 'yes'                                  # yes인 경우에는 발급한 access token과 refresh token을 response body에
-
-# CoolSMS API 설정
-coolsms:
-  apiKey: "NCS547958B8DCD89"                                    # CoolSMS API 키
-  apiSecretKey: "0FC78662787861FB62E9349FDA63A75B"              # CoolSMS API 시크릿 키
-  provider: "https://api.coolsms.co.kr"                         # CoolSMS API 제공 URL
-  sender: "024475967"                                           # 발신자 번호
-  expirationTimeInMinutes: 3                                    # 인증번호 유효 시간 (분)
-  # sendProfileKey : "66fd8d80344a5bb4b28f85ee02cd378178bacf8e" # 사용하지 않는 발송 프로필 키
 
 
-# 첨부 화일(이미지) upload directory
-file:
-  upload-dir: src/main/resources/images/uploads
+dpop:
+  # dpop proof를 oauth2 client에서 작성할 것인지 (true), web front에서 작성할 것인지(false)
+  enabled: true
 
+  # DPoP 키(개인키) 로드용 - DPoP를 켰을 때만 의미 있음
+  keystore:
+    location: file:C:/keys/jinjin-dpop.p12
+    storePassword: jjkey01
+    keyPassword: jjkey01
+    alias: dpop
 
-# 카카오 알림톡 관련 설정
-alimtalk:
-  tokenUrl: https://www.biztalk-api.com/v2/auth/getToken       # 알림톡 API의 토큰 발급 URL
-  sendUrl: https://www.biztalk-api.com/v2/kko/sendAlimTalk     # 알림톡 전송 API URL
-  resultUrl: https://www.biztalk-api.com/v2/kko/getResultAll   # 알림톡 전송 결과 확인 URL
-  bsid: wisam                                                  # 사용자의 고유 아이디
-  passwd: b14c2d414288409ff3948159e1b9306c7c48a302             # 사용자의 비밀번호
-  senderKey: 4946de9fe9945a158bf5b9a47c8bbc7e6d3ceeb5          # 발송용 인증 키
-  templateCode: bidawardnotice                                 # 사용되는 템플릿 코드
-  countryCode: "82"                                            # 국가 코드 (한국: 82)
-  # excel로 제공된 정보 (현재 사용하지 않음)
-  # clientId : "wisam"                                         # 사용하지 않는 클라이언트 아이디
-  # clientSecret : "66fd8d80344a5bb4b28f85ee02cd378178bacf8e"  # 사용하지 않는 클라이언트 시크릿

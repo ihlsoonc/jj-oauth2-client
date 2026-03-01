@@ -1,0 +1,29 @@
+[Browser]
+   |
+   |  /login
+   v
+[Spring Security]
+   |
+   | oauth2Login()                      : SecurityConfig에서 정의
+   v
+[ClientRegistrationRepository]          : oauth2client/config에서 정의
+   |
+   | redirect to Provider
+   v
+[OAuth2 / OIDC Provider]
+   |
+   | callback
+   v
+[AuthorizationRequestRepository]        : oauth2client/repository
+   |
+   | 사용자 정보 로딩
+   v
+[CustomOAuth2UserService / CustomOidcUserService] : oauth2client/service
+   |
+   | 로그인 성공
+   v
+[AuthenticationSuccessHandler]                     : oauth2client/service
+   |
+   | 세션 유지 / 리다이렉트
+   v
+[Authenticated Browser]
