@@ -1,14 +1,15 @@
 
 package com.jinjin.oauth2client.config;
-import lombok.Getter;
-import lombok.Setter;
-import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
-
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.stereotype.Component;
+
+import lombok.Getter;
+import lombok.Setter;
 
 @Getter
 @Setter
@@ -16,16 +17,16 @@ import java.util.Set;
 @ConfigurationProperties(prefix = "client")
 public class ClientWebProperties {
 
-    // ✅ 실행 환경 (dev / prod / stage)
+    // 실행 환경 (dev / prod / stage)
     private String env = "dev";
 
-    // ✅ 프론트엔드 포트 목록 (예: 9000, 3000)
+    // 프론트엔드 포트 목록 (예: 9000, 3000)
     private List<Integer> webPorts = new ArrayList<>();
 
-    // ✅ 허용할 origin 목록 (직접 지정)
+    // 허용할 origin 목록 (직접 지정)
     private List<String> allowedOrigins = new ArrayList<>();
 
-    // ✅ 현재 환경이 dev인지 확인
+    // 현재 환경이 dev인지 확인
     public boolean isDev() {
         return "dev".equalsIgnoreCase(env);
     }

@@ -1,6 +1,9 @@
 package com.jinjin.oauth2client.dpop;
 
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.stream.Collectors;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -28,7 +31,7 @@ public class DpopTokenClientConfig64 {
      * - /oauth2/token + POST 일 때만 DPoP 부착
      * - body에서 grant_type을 추출해 auth_code/refresh 구분 로그
      */
-    private RestClient tokenRestClient(DpopProofService dpopProofService, ECKey dpopEcJwk) {
+    private RestClient dpopTokenRestClient(DpopProofService dpopProofService, ECKey dpopEcJwk) {
         return RestClient.builder()
                 .messageConverters(converters -> {
                     converters.clear();
@@ -42,11 +45,14 @@ public class DpopTokenClientConfig64 {
                     boolean isTokenEndpoint = path.endsWith("/oauth2/token");
                     boolean isPost = request.getMethod() == HttpMethod.POST;
 
-                    // ✅ 이 RestClient가 실제로 호출되는지 확인 로그
-                    String grantType = tryExtractGrantType(body);
-                    log.info("🔍🔍🔍 [DPoP][RestClient] intercepted | {} {} | tokenEndpoint={} | grant_type={}",
-                            request.getMethod(), path, isTokenEndpoint, grantType);
+                    String bodyLog = prettyPrintFormBody(body);
 
+                    log.info("""
+                        🔍🔍🔍 [DPoP][RestClient intercepted]
+                        → {} {}
+                        → body: {}
+                        """, request.getMethod(), request.getURI(), bodyLog);
+                    // ✅ 이 RestClient가 실제로 호출되는지 확인 로그
                     if (isTokenEndpoint && isPost) {
                         String htu = request.getURI().toString(); // 예: http://localhost:9002/oauth2/token
                         String dpop = dpopProofService.createProof(dpopEcJwk, htu, "POST");
@@ -61,22 +67,6 @@ public class DpopTokenClientConfig64 {
                 .build();
     }
 
-    // body에서 grant_type만 안전 추출 (로그용)
-    private String tryExtractGrantType(byte[] body) {
-        if (body == null || body.length == 0) return "-";
-        try {
-            String s = new String(body, StandardCharsets.UTF_8);
-            // 폼 인코딩: grant_type=refresh_token&...
-            int idx = s.indexOf("grant_type=");
-            if (idx < 0) return "-";
-            int start = idx + "grant_type=".length();
-            int end = s.indexOf("&", start);
-            if (end < 0) end = s.length();
-            return s.substring(start, end);
-        } catch (Exception e) {
-            return "parse_fail";
-        }
-    }
 
     /** ✅ authorization_code 토큰 교환용 */
     @Bean
@@ -86,12 +76,12 @@ public class DpopTokenClientConfig64 {
         RestClientAuthorizationCodeTokenResponseClient client =
                 new RestClientAuthorizationCodeTokenResponseClient();
 
-        client.setRestClient(tokenRestClient(dpopProofService, dpopEcJwk));
+        client.setRestClient(dpopTokenRestClient(dpopProofService, dpopEcJwk));
         log.info("🔍 [DPoP] dpopAuthCodeTokenClient wired (RestClientAuthorizationCodeTokenResponseClient)");
         return client;
     }
 
-    /** ✅ refresh_token 재발급용 */
+    /** ✅ refresh_token 그랜트로 access token재발급 */
     @Bean
     public OAuth2AccessTokenResponseClient<OAuth2RefreshTokenGrantRequest> dpopRefreshTokenClient(
             DpopProofService dpopProofService, ECKey dpopEcJwk
@@ -99,8 +89,49 @@ public class DpopTokenClientConfig64 {
         RestClientRefreshTokenTokenResponseClient client =
                 new RestClientRefreshTokenTokenResponseClient();
 
-        client.setRestClient(tokenRestClient(dpopProofService, dpopEcJwk));
+        client.setRestClient(dpopTokenRestClient(dpopProofService, dpopEcJwk));
         log.info("🔍 [DPoP] dpopRefreshTokenClient wired (RestClientRefreshTokenTokenResponseClient)");
         return client;
+    }
+    
+    private String prettyPrintFormBody(byte[] body) {
+    if (body == null || body.length == 0) return "(empty)";
+
+    try {
+        String s = new String(body, StandardCharsets.UTF_8);
+
+        return Arrays.stream(s.split("&"))
+                .map(pair -> {
+                    String[] kv = pair.split("=", 2);
+                    String key = kv[0];
+                    String value = (kv.length > 1) ? kv[1] : "";
+
+                    // ✅ URL decode 추가
+                    String decodedValue;
+                    try {
+                        decodedValue = URLDecoder.decode(value, StandardCharsets.UTF_8);
+                    } catch (Exception e) {
+                        decodedValue = value;
+                    }
+
+                    // 🔐 민감정보 마스킹
+                    if ("client_secret".equalsIgnoreCase(key)
+                            || "refresh_token".equalsIgnoreCase(key)
+                            || "code".equalsIgnoreCase(key)) {
+                        decodedValue = mask(decodedValue);
+                    }
+
+                    return key + "=" + decodedValue;
+                })
+                .collect(Collectors.joining("\n  ", "\n  ", ""));
+
+            } catch (Exception e) {
+                return "(parse_fail)";
+            }
+    }
+
+    private String mask(String value) {
+        if (value == null || value.length() < 6) return "***";
+        return value.substring(0, 3) + "..." + value.substring(value.length() - 3);
     }
 }
